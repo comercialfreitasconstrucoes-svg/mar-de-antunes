@@ -34,7 +34,8 @@ a{color:inherit}
 
 /* topo */
 .top{position:fixed;inset:0 0 auto;height:var(--top);padding:env(safe-area-inset-top) 18px 0;display:flex;align-items:center;justify-content:space-between;z-index:30;background:linear-gradient(var(--bg) 60%,transparent);transition:opacity .4s}
-.top img{height:26px;width:auto;opacity:.9}
+.top img{height:26px;width:auto;opacity:.9;display:block}
+.homebtn{height:44px;padding:0;display:flex;align-items:center}
 .top .where{font-size:13px;color:var(--mute);font-stretch:110%}
 .top .where b{color:var(--sand);font-weight:500}
 .tright{display:flex;align-items:center;gap:6px}
@@ -55,23 +56,26 @@ h2{font-size:clamp(28px,7.4vw,46px)}
 .desc{margin:12px 0 0;color:var(--mute);font-size:15px;max-width:52ch}
 
 /* abertura */
-.open{padding:0}
-.open .bg{position:absolute;inset:-4% -4% 35%;background:#000 url(apresentacao/03.jpg) 46% 50%/cover no-repeat;opacity:.8;animation:breathe 26s ease-in-out infinite alternate}
+.ch.open{padding:0}
+.ch.open .bg{position:absolute;inset:-4% -4% 35%;background:#000 url(apresentacao/03.jpg) 46% 50%/cover no-repeat;opacity:.8;animation:breathe 26s ease-in-out infinite alternate}
 @keyframes breathe{from{transform:scale(1.02)}to{transform:scale(1.1)}}
-.open::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,14,14,.15) 0%,rgba(13,14,14,.2) 18%,rgba(13,14,14,.88) 42%,var(--bg) 60%)}
-.open .in{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(40px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
-.open .for{font-size:14px;color:var(--sand);margin:0 0 14px;font-stretch:110%}
-.open h1{line-height:0}.open h1 .mark{width:min(64vw,300px);height:auto;margin:6px 0 4px}
-.open .desc{color:#b9b4a8}
+.ch.open::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,14,14,.15) 0%,rgba(13,14,14,.2) 18%,rgba(13,14,14,.88) 42%,var(--bg) 60%)}
+.ch.open .in{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 24px calc(40px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.ch.open .for{font-size:14px;color:var(--sand);margin:0 0 14px;font-stretch:110%}
+.ch.open h1{line-height:0}.ch.open h1 .mark{width:min(64vw,300px);height:auto;margin:6px 0 4px}
+.ch.open .desc{color:#b9b4a8}
 .start{margin-top:30px;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;max-width:420px;min-height:60px;padding:0 10px 0 24px;border-radius:999px;background:var(--ink);color:#111;font-weight:600;font-size:16px;font-stretch:108%}
 .start span.c{width:44px;height:44px;border-radius:50%;background:#111;color:var(--ink);display:grid;place-items:center}
 .start svg{width:16px;height:16px}
 .plan{margin:26px 0 0;padding:0;list-style:none;border-top:1px solid #2e2f2c;max-width:420px}
-.plan li{display:flex;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid #2a2b29;font-size:14.5px;color:#cfcabe}
-.plan li span{color:var(--mute);font-size:12.5px;width:14px}
-.plan li.v{color:var(--gold);font-weight:500}.plan li.v span{color:var(--gold)}
+.plan li{border-bottom:1px solid #2a2b29}
+.plan button{display:flex;gap:14px;align-items:center;width:100%;min-height:48px;padding:4px 0;font-size:15px;color:#cfcabe;text-align:left}
+.plan button span{color:var(--mute);font-size:12.5px;width:14px}
+.plan button::after{content:"›";margin-left:auto;font-size:22px;line-height:1;color:var(--mute);padding-right:4px}
+.plan button:active{background:#1b1c1b}
+.plan li.v button{color:var(--gold);font-weight:500}.plan li.v button span,.plan li.v button::after{color:var(--gold)}
 .plantit{margin:30px 0 0;font-size:13px;color:var(--mute)}
-.open .meta{margin-top:18px;font-size:13px;color:var(--mute)}
+.ch.open .meta{margin-top:18px;font-size:13px;color:var(--mute)}
 
 /* vídeo */
 .screen{position:relative;width:100%;aspect-ratio:16/9;background:#000}
@@ -188,13 +192,13 @@ body.final .valbtn{visibility:hidden}
 .index li .t{flex:1;font-size:21px;font-weight:300;font-stretch:115%}
 .index li .d{color:var(--mute);font-size:13px}
 .index li.cur .t{color:var(--sand)}
-@media(prefers-reduced-motion:reduce){.open .bg{animation:none}.ch{transition:none}}
+@media(prefers-reduced-motion:reduce){.ch.open .bg{animation:none}.ch{transition:none}}
 </style>
 </head>
 <body class="intro">
 
 <header class="top">
-  <img src="logo-branco.png" alt="Mar de Antunes Resort">
+  <button type="button" class="homebtn" id="homeBtn" aria-label="Voltar ao início"><img src="logo-branco.png" alt="Mar de Antunes Resort"></button>
   <div class="tright"><button type="button" class="valbtn" id="valBtn">Ver valores</button><button type="button" class="idxbtn" id="idxOpen" aria-label="Abrir índice">Índice <i></i></button></div>
 </header>
 <div class="progress"><div class="segs" id="segs"></div><div class="slab"><span id="slabL"></span><span class="v">5 · Valores</span></div></div>
@@ -207,13 +211,13 @@ body.final .valbtn{visibility:hidden}
     <h1><img class="mark" src="logo-branco.png" alt="Mar de Antunes Resort"></h1>
     <p class="desc">Praia de Antunes, Maragogi. A apresentação completa do lançamento, para assistir no seu tempo.</p>
     <button type="button" class="start" id="start">Iniciar apresentação <span class="c"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button>
-    <p class="plantit">A apresentação tem 5 etapas:</p>
+    <p class="plantit">A apresentação tem 5 etapas. Toque em uma para ir direto:</p>
     <ol class="plan">
-      <li><span>1</span>A realização</li>
-      <li><span>2</span>O resort</li>
-      <li><span>3</span>O projeto</li>
-      <li><span>4</span>Viver o Mar de Antunes</li>
-      <li class="v"><span>5</span>Unidades, plantas e valores</li>
+      <li><button type="button" data-c="1"><span>1</span>A realização</button></li>
+      <li><button type="button" data-c="2"><span>2</span>O resort</button></li>
+      <li><button type="button" data-c="3"><span>3</span>O projeto</button></li>
+      <li><button type="button" data-c="4"><span>4</span>Viver o Mar de Antunes</button></li>
+      <li class="v"><button type="button" data-c="5"><span>5</span>Unidades, plantas e valores</button></li>
     </ol>
   </div>
 </section>
@@ -386,8 +390,10 @@ const closeViewer = () => { const i = vIdx(); $('viewer').classList.remove('open
 $('vclose').onclick = closeViewer;
 
 // navegação entre capítulos
+let depth = 0;
 const show = (i, fromHash) => {
   i = Math.max(0, Math.min(LAST, i));
+  const prevCur = cur;
   clearTimeout(upTimer);
   if (i !== cur) player.pause();
   chs.forEach((c, k) => c.classList.toggle('on', k === i));
@@ -403,17 +409,19 @@ const show = (i, fromHash) => {
   const nx = CH[i + 1];
   $('next').style.visibility = nx ? 'visible' : 'hidden';
   $('nextName').textContent = nx ? nx.t : '';
-  $('idxList').querySelectorAll('li').forEach((li, k) => li.classList.toggle('cur', k + 1 === i));
-  if (!fromHash) { try { history.replaceState(null, '', i ? '#c' + i : location.pathname + location.search); } catch(e) {} }
+  $('idxList').querySelectorAll('li').forEach((li, k) => li.classList.toggle('cur', k === i));
+  if (!fromHash && i !== prevCur) { try { history.pushState(null, '', i ? '#c' + i : location.pathname + location.search); depth++; } catch(e) {} }
 };
 $('start').onclick = () => show(1);
 $('next').onclick = () => show(cur + 1);
-$('prev').onclick = () => show(cur - 1);
+$('prev').onclick = () => { if (depth > 0) history.back(); else show(cur - 1); };
+$('homeBtn').onclick = () => show(0);
 $('again').onclick = () => show(1);
 $('valBtn').onclick = () => show(LAST);
+document.querySelector('.plan').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(+b.dataset.c); });
 
 // índice
-$('idxList').innerHTML = CH.slice(1).map((c, k) => '<li><button type="button" data-c="' + (k + 1) + '"><span class="k num">' + (k + 1) + '</span><span class="t">' + c.t + '</span><span class="d">' + c.d + '</span></button></li>').join('');
+$('idxList').innerHTML = '<li><button type="button" data-c="0"><span class="k num">‹</span><span class="t">Início</span><span class="d">Abertura e etapas</span></button></li>' + CH.slice(1).map((c, k) => '<li><button type="button" data-c="' + (k + 1) + '"><span class="k num">' + (k + 1) + '</span><span class="t">' + c.t + '</span><span class="d">' + c.d + '</span></button></li>').join('');
 $('idxOpen').onclick = () => $('index').classList.add('open');
 $('idxClose').onclick = () => $('index').classList.remove('open');
 $('idxList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('index').classList.remove('open'); show(+b.dataset.c); });
@@ -428,8 +436,8 @@ document.addEventListener('keydown', e => {
 });
 
 // abrir direto num capítulo: link#c4
-const fromHash = () => { const m = /^#c(\d)$/.exec(location.hash); if (m) show(+m[1], true); };
-window.addEventListener('hashchange', fromHash);
+const fromHash = () => { const m = /^#c(\d)$/.exec(location.hash); show(m ? +m[1] : 0, true); };
+window.addEventListener('popstate', () => { if (depth > 0) depth--; fromHash(); });
 fromHash();
 }
 </script>
