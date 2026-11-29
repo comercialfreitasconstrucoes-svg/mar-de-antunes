@@ -193,6 +193,16 @@ body.final .valbtn{visibility:hidden}
 .index li .d{color:var(--mute);font-size:13px}
 .index li.cur .t{color:var(--sand)}
 @media(prefers-reduced-motion:reduce){.ch.open .bg{animation:none}.ch{transition:none}}
+
+.ch.open .in{align-items:center;text-align:center}
+.ch.open h1 .mark{width:min(60vw,270px);margin:0}
+.ch.open .for{margin:28px 0 0;color:var(--gold);font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:10px;text-wrap:balance}
+.ch.open .for::before,.ch.open .for::after{flex:none}
+.ch.open .for::before,.ch.open .for::after{content:"";width:18px;height:1px;background:var(--gold);opacity:.7}
+.ch.open .desc{margin:10px auto 0;font-size:14px;color:#b9b4a8}
+.start{margin:30px auto 0;max-width:340px}
+.plantit{margin:34px 0 0;font-size:12.5px}
+.plan{width:100%;max-width:340px;margin:12px auto 0;text-align:left}
 </style>
 </head>
 <body class="intro">
@@ -207,11 +217,11 @@ body.final .valbtn{visibility:hidden}
 <section class="ch open on" data-c="0" aria-label="Abertura">
   <div class="bg"></div>
   <div class="in">
-    <p class="for" id="for">Apresentação exclusiva</p>
     <h1><img class="mark" src="logo-branco.png" alt="Mar de Antunes Resort"></h1>
-    <p class="desc">Praia de Antunes, Maragogi. A apresentação completa do lançamento, para assistir no seu tempo.</p>
+    <p class="for" id="for">Apresentação exclusiva</p>
+    <p class="desc">Praia de Antunes · Maragogi</p>
     <button type="button" class="start" id="start">Iniciar apresentação <span class="c"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button>
-    <p class="plantit">A apresentação tem 5 etapas. Toque em uma para ir direto:</p>
+    <p class="plantit">5 etapas · toque para ir direto</p>
     <ol class="plan">
       <li><button type="button" data-c="1"><span>1</span>A realização</button></li>
       <li><button type="button" data-c="2"><span>2</span>O resort</button></li>
