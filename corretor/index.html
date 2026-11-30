@@ -696,7 +696,7 @@ function pdfFrom(jpg,w,h){
   add("trailer<</Size 6/Root 1 0 R>>\nstartxref\n"+xr+"\n%%EOF");
   var out=new Uint8Array(len),pos=0;parts.forEach(function(b){out.set(b,pos);pos+=b.length});return out;
 }
-function fichaFile(k,s){return buildFicha(k,s).then(function(cv){return new Promise(function(res,rej){cv.toBlob(function(bl){if(!bl)return rej(new Error("img"));bl.arrayBuffer().then(function(ab){res(new File([pdfFrom(new Uint8Array(ab),cv.width,cv.height)],"Mar-de-Antunes-"+(isBg(B.id)?"casa-":"apto-")+sel+".pdf",{type:"application/pdf"}))},rej)},"image/jpeg",.92)})})}
+function fichaFile(k,s){return buildFicha(k,s).then(function(cv){return new Promise(function(res,rej){cv.toBlob(function(bl){if(!bl)return rej(new Error("img"));bl.arrayBuffer().then(function(ab){res(new File([pdfFrom(new Uint8Array(ab),cv.width,cv.height)],"Mar-de-Antunes-"+(isBg(B.id)?"casa-":"apto-")+sel+"-tabela-corretor.pdf",{type:"application/pdf"}))},rej)},"image/jpeg",.92)})})}
 function baixar(f){var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
 function pxMsg(){
   var pa=pActive();
@@ -1192,6 +1192,8 @@ $("ov").onclick=function(e){if(e.target===this)fechar()};
     window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
   });
   /* textos do topo */
+  var TC={pt:["Proposta · Tabela corretor","Valor da unidade · Tabela corretor","Tabela corretor de {d}."],es:["Propuesta · Tabla corredor","Valor de la unidad · Tabla corredor","Tabla corredor de {d}."],en:["Proposal · Broker price list","Unit price · Broker price list","Broker price list of {d}."]};
+  ["pt","es","en"].forEach(function(l){if(!L[l])return;L[l].prop=TC[l][0];L[l].val=TC[l][1];L[l].pun=TC[l][1];L[l].tabdate=TC[l][2];});
   ["pt","es","en"].forEach(function(l){if(!L[l])return;L[l].eyebrow="Área do corretor";L[l].pickp="Disponibilidade em tempo real. Para reservar, fale com a Érica pelo WhatsApp."});
   try{applyLang()}catch(e){}
   /* selo da tabela */
