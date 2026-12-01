@@ -204,6 +204,7 @@ body.final .valbtn{visibility:hidden}
 .start{margin:30px auto 0;max-width:340px}
 .plantit{margin:34px 0 0;font-size:12.5px}
 .plan{width:100%;max-width:340px;margin:12px auto 0;text-align:left}
+.ch.open .desc.para{margin-top:12px;color:var(--ink);font-size:15px}.ch.open .desc.para+.desc{margin-top:2px}
 </style>
 </head>
 <body class="intro">
@@ -219,7 +220,8 @@ body.final .valbtn{visibility:hidden}
   <div class="bg"></div>
   <div class="in">
     <h1><img class="mark" src="../apresentacao-exclusiva/logo-branco.png" alt="Mar de Antunes Resort"></h1>
-    <p class="for" id="for">Apresentação exclusiva</p>
+    <p class="for" id="for">Apresentação para corretores</p>
+    <p class="desc para" id="para" hidden></p>
     <p class="desc">Praia de Antunes · Maragogi</p>
     <button type="button" class="start" id="start">Iniciar apresentação <span class="c"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></button>
     <p class="plantit">5 etapas · toque para ir direto</p>
@@ -329,7 +331,7 @@ let cur = 0;
 // nome do cliente: link?n=Nome
 let nome = '';
 try { nome = (new URLSearchParams(location.search).get('n') || '').trim().slice(0,40); } catch(e) {}
-if (nome) { const f = nome.split(/\s+/)[0]; $('for').textContent = 'Apresentação exclusiva para ' + f.charAt(0).toUpperCase() + f.slice(1); }
+if (nome) { const f = nome.split(/\s+/)[0]; $('para').textContent = 'Preparada para ' + f.charAt(0).toUpperCase() + f.slice(1); $('para').hidden = false; }
 $('wa').href = 'https://wa.me/5581987893090?text=' + encodeURIComponent('Olá, Érica! Sou corretor(a), assisti à apresentação do Mar de Antunes Resort e gostaria de conversar.' + (nome ? ' (' + nome + ')' : ''));
 
 // um único player, reaproveitado em todos os capítulos (mantém o som liberado no celular)
