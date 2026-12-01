@@ -1183,7 +1183,7 @@ $("ov").onclick=function(e){if(e.target===this)fechar()};
   window.track=function(){}; window.sheetBackup=function(){}; window.uploadFicha=function(){return Promise.resolve(null)};
   window.enviar=function(){}; window.espera=function(){};
   /* no lugar do formulário de pré-reserva: falar com a Érica */
-  window.formHTML=function(pr,av,sv){if(!av)return "";return '<div class="pre"><button class="cta" id="brk">Reservar com a Érica pelo WhatsApp</button><p class="note" style="text-align:center;margin-top:10px">A reserva é feita diretamente com Erica Carneiro, comercial Freitas.</p></div>'};
+  window.formHTML=function(pr,av,sv){if(!av)return "";return '<div class="pre"><button class="cta" id="brk">Reservar com o comercial da Freitas Construções</button><p class="note" style="text-align:center;margin-top:10px">A reserva é feita diretamente com Erica Carneiro, comercial Freitas.</p></div>'};
   function unidade(){var h=document.querySelector("#sheet h3"),tg=document.querySelector("#sheet .tag");var n=h?h.textContent.trim():sel;var g=tg?tg.textContent.replace(/^\/\/\s*/,"").trim():bnPT();return n+" ("+g+")"}
   function valor(){try{var ks=window.curKS||[],p=isBg(B.id)?bgPreco(sel):preco(sel,ks[0],ks[1]);if(p&&p.fluxo)return R(calc(p.fluxo).tot)}catch(e){}return ""}
   document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#brk");if(!b)return;
