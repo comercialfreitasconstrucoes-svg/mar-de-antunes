@@ -164,7 +164,8 @@
     var now = new Date();
     return Promise.all([
       fetch("/corretor/", { cache: "no-store" }).then(function (r) { return r.text(); }),
-      fetch(WORKER + "/status", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch(WORKER + "/status", { cache: "no-store" }).then(function (r) { return r.json(); })
+        .catch(function () { return fetch("/api/portal/status", { cache: "no-store" }).then(function (r) { return r.json(); }); }).catch(function () { return null; }),
       getBuf(BASE + "OpenSans-400.ttf"), getBuf(BASE + "OpenSans-700.ttf"),
       getBuf(BASE + "logo-freitas.png"), getBuf(BASE + "logo-mar.png")
     ]).then(function (a) {

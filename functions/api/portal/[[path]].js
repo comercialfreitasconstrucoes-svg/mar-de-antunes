@@ -12,6 +12,11 @@ const limpa = (s, n) => String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim()
 
 export async function onRequest({ request, env, params }) {
   const rota = (params.path || []).join("/");
+  if (rota === "status") {
+    // disponibilidade em tempo real do Mar de Antunes (só leitura, mesma informação da página do corretor)
+    try { const r = await fetch("https://mardeantunes.comercial-freitasconstrucoes.workers.dev/status", { headers: { origin: "https://mar-de-antunes.pages.dev" } }); return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store" } }); }
+    catch (e) { return J({ ok: false }, 502); }
+  }
   if (!env.DB) return J({ ok: false, erro: "sem banco" }, 500);
   await prep(env.DB);
   let body = {};
