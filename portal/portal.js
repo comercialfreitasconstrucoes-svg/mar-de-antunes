@@ -142,6 +142,18 @@
       var tg = el("div", "tabs");
       s.itens.forEach(function (t) { var a = el("a", "tab"); a.href = t.pdf; a.setAttribute("download", nomeArq(t.rotulo) + ".pdf"); var pv = el("div", "pv"); pv.style.backgroundImage = "url('" + t.previa + "')"; var tt = el("div", "tt"); tt.appendChild(el("span", "", t.rotulo)); tt.insertAdjacentHTML("beforeend", IC.dl); a.appendChild(pv); a.appendChild(tt); a.addEventListener("click", function () { ev("download", e.id + ":" + t.rotulo); }); tg.appendChild(a); });
       sc.appendChild(tg);
+    } else if (s.tipo === "consulta") {
+      var C2 = D.contatoLocacao || D.contato, nm = C2.nome.split(" ")[0];
+      var cb = el("div", "consulta");
+      cb.appendChild(el("p", "ck", "Consultar disponibilidade"));
+      cb.appendChild(el("p", "", s.texto || ""));
+      var bl2 = el("div", "btns");
+      var msg = "Olá, " + nm + "! Sou corretor(a) e quero consultar a disponibilidade e os valores de locação no " + e.nome + ".";
+      var wa = btn("Consultar com a " + nm, null, "https://wa.me/" + C2.tel + "?text=" + encodeURIComponent(msg), null, true);
+      wa.addEventListener("click", function () { ev("contato", e.id + ":disponibilidade"); });
+      bl2.appendChild(wa); cb.appendChild(bl2); cb.appendChild(el("p", "cn", "WhatsApp da locação: " + C2.fmt)); sc.appendChild(cb);
+      if (ultimo) { var q2 = el("div", "quiet"), v2 = el("a"); v2.href = "#"; v2.appendChild(document.createTextNode("Ver outros empreendimentos")); v2.appendChild(el("small", "", "Portal do corretor")); q2.appendChild(v2); sc.appendChild(q2); }
+      return;
     } else if (s.tipo === "tabela-ao-vivo") {
       if (s.link) { var bl = el("div", "btns"); var lk = btn("Ver disponibilidade e valores", "ao vivo", s.link, null, true); lk.addEventListener("click", function () { ev("abriu", e.id + ":disponibilidade"); }); bl.appendChild(lk); sc.appendChild(bl); }
       tabelaAoVivo(sc, e);
