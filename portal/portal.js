@@ -74,7 +74,7 @@
   }
   function rodape() {
     var f = el("footer"), w = el("div", "wrap"), c = D.contato;
-    var p = el("p", "", "Reservas e dúvidas: " + c.nome + " (" + c.cargo + "), " + c.fmt + ".");
+    var p = el("p", "", "Vendas e reservas: " + c.nome + " (" + c.cargo + "), " + c.fmt + "." + (D.contatoLocacao ? " Locação: " + D.contatoLocacao.fmt + "." : ""));
     var p2 = el("p"); var a = el("a", "", "Falar pelo WhatsApp"); a.href = "https://wa.me/" + c.tel; a.target = "_blank"; a.rel = "noopener"; p2.appendChild(a);
     var p3 = el("p", "", "Freitas Construções · 65 anos construindo em Pernambuco.");
     w.appendChild(p); w.appendChild(p2); w.appendChild(p3); f.appendChild(w); return f;
@@ -148,8 +148,10 @@
       }
       m.appendChild(sc);
     });
-    var ct = el("section", "contato"); ct.appendChild(el("p", "kicker", "Reservas")); ct.appendChild(el("h3", "", "Fale com o comercial da Freitas"));
-    var cb = el("div", "btns"); cb.appendChild(btn(D.contato.nome + " (" + D.contato.cargo + ")", D.contato.fmt, "https://wa.me/" + D.contato.tel + "?text=" + encodeURIComponent("Olá, Erica! Sou corretor(a) e tenho interesse no " + e.nome + "."), null, true)); ct.appendChild(cb);
+    var loc = e.canal === "locacao" && D.contatoLocacao, C = loc ? D.contatoLocacao : D.contato;
+    var ct = el("section", "contato"); ct.appendChild(el("p", "kicker", loc ? "Locação" : "Reservas")); ct.appendChild(el("h3", "", loc ? "Fale com a locação da Freitas" : "Fale com o comercial da Freitas"));
+    var txt = loc ? "Olá! Sou corretor(a) e tenho um cliente interessado em locação no " + e.nome + "." : "Olá, Erica! Sou corretor(a) e tenho interesse no " + e.nome + ".";
+    var cb = el("div", "btns"); cb.appendChild(btn(loc ? "Locação Freitas" : C.nome + " (" + C.cargo + ")", C.fmt, "https://wa.me/" + C.tel + "?text=" + encodeURIComponent(txt), null, true)); ct.appendChild(cb);
     m.appendChild(ct);
     app.appendChild(m); app.appendChild(rodape()); scrollTo(0, 0);
   }
