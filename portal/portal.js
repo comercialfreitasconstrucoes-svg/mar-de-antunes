@@ -177,7 +177,7 @@
     if (N) {
       var st = el("button", "start"); st.type = "button"; st.appendChild(el("span", "", "Iniciar apresentação")); var cc = el("span", "c"); cc.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'; st.appendChild(cc);
       st.onclick = function () { ir(1); }; ci.appendChild(st);
-      ci.appendChild(el("p", "plantit", N + " etapas · toque para ir direto"));
+      ci.appendChild(el("p", "plantit", N + (N === 1 ? " etapa" : " etapas") + " · toque para ir direto"));
       var ol = el("ol", "plan");
       e.secoes.forEach(function (s, k) { var li = el("li", k === N - 1 ? "v" : ""), b = el("button"); b.type = "button"; b.appendChild(el("span", "", String(k + 1))); b.appendChild(document.createTextNode(s.titulo)); b.onclick = function () { ir(k + 1); }; li.appendChild(b); ol.appendChild(li); });
       ci.appendChild(ol);
