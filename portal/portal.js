@@ -9,7 +9,7 @@
     ant: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg>',
     prox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-    grupo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 010 5.6M18 14.3c1.6.7 2.7 2.4 3 4.7"/></svg>',
+    grupo: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.88-9.88 9.88zm8.41-18.3A11.81 11.81 0 0012.05 0C5.5 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 005.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.41z"/></svg>',
     ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>'
   };
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -80,7 +80,7 @@
       var a = el("a", "", x[1].fmt); a.href = "https://wa.me/" + x[1].tel; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "WhatsApp de " + x[1].nome + ": " + x[1].fmt); r.appendChild(a);
       r.appendChild(el("span", "ctd", "·")); r.appendChild(el("span", "ctn", x[1].nome)); lst.appendChild(r);
     });
-    var p3 = el("p", "", "Freitas Construções · 65 anos construindo em Pernambuco.");
+    var p3 = el("p", "", "Freitas Construções · 68 anos construindo em Pernambuco.");
     w.appendChild(lst); w.appendChild(p3); f.appendChild(w); return f;
   }
 
@@ -90,12 +90,13 @@
     document.body.classList.remove("ap", "nacapa"); AP = null;
     app.innerHTML = ""; app.appendChild(topo(false));
     var m = el("main", "wrap"), h = el("section", "hero");
-    h.appendChild(el("p", "kicker", "Freitas Construções · 65 anos"));
+    h.appendChild(el("p", "kicker", "Freitas Construções · 68 anos"));
     h.appendChild(el("h1", "", "Portal do corretor"));
-    h.appendChild(el("p", "ola", "Olá, " + (U.nome || "").split(" ")[0] + ". Todos os empreendimentos da Freitas, com materiais e tabelas para baixar."));
+    h.appendChild(el("p", "ola", "Seja bem-vindo(a), " + (U.nome || "").split(" ")[0] + "!"));
+    h.appendChild(el("p", "ola", "Aqui você encontra tudo sobre os empreendimentos da Freitas: apresentações, fotos, tabelas e disponibilidade atualizada, prontos para você mostrar aos seus clientes."));
     var g = el("a", "grupo"); g.href = D.grupo; g.target = "_blank"; g.rel = "noopener";
     var ic = el("span", "ic"); ic.innerHTML = IC.grupo; g.appendChild(ic);
-    var gt = el("span"); gt.appendChild(el("b", "", "Grupo de corretores no WhatsApp")); gt.appendChild(el("span", "", "Novidades, tabelas e lançamentos em primeira mão")); g.appendChild(gt);
+    var gt = el("span"); gt.appendChild(el("b", "", "Grupo da Freitas no WhatsApp")); gt.appendChild(el("span", "", "Onde compartilhamos novidades. Entre e fique por dentro.")); g.appendChild(gt);
     var ga = el("span", "ar"); ga.innerHTML = IC.seta; ga.firstChild.style.width = "20px"; g.appendChild(ga);
     g.addEventListener("click", function () { ev("grupo", "whatsapp"); });
     h.appendChild(g); m.appendChild(h);
@@ -149,7 +150,7 @@
   function contato(sc, e) {
     var loc = e.canal === "locacao" && D.contatoLocacao, C = loc ? D.contatoLocacao : D.contato;
     var q = el("div", "quiet");
-    var txt = loc ? "Olá! Sou corretor(a) e tenho um cliente interessado em locação no " + e.nome + "." : "Olá, Erica! Sou corretor(a) e tenho interesse no " + e.nome + ".";
+    var txt = loc ? "Olá! Sou corretor(a) e tenho um cliente interessado em locação no " + e.nome + "." : "Olá, Érica! Sou corretor(a) e tenho interesse no " + e.nome + ".";
     var a = el("a"); a.href = "https://wa.me/" + C.tel + "?text=" + encodeURIComponent(txt); a.target = "_blank"; a.rel = "noopener";
     a.appendChild(document.createTextNode(loc ? "Falar com a locação da Freitas" : "Reservar com " + C.nome.split(" ")[0] + " (comercial da Freitas)")); a.appendChild(el("small", "", C.fmt));
     a.addEventListener("click", function () { ev("contato", e.id); });
