@@ -170,10 +170,10 @@
     /* capa */
     var cv = el("section", "ch open"), bgx = el("div", "bg"); if (e.capa) bgx.style.backgroundImage = "url('" + e.capa + "')"; cv.appendChild(bgx);
     var ci = el("div", "in");
-    if (e.logo) { var lg = el("img", "mark"); lg.src = e.logo; lg.alt = e.nome; ci.appendChild(lg); } else ci.appendChild(el("h1", "nomecapa", e.nome));
+    if (e.logo) { var lg = el("img", "mark" + (e.id === "mar-de-antunes" ? "" : " sm")); lg.src = e.logo; lg.alt = e.nome; ci.appendChild(lg); } else ci.appendChild(el("h1", "nomecapa", e.nome));
     ci.appendChild(el("p", "for", "Material exclusivo para " + ((U && U.nome) || "").split(" ")[0]));
     ci.appendChild(el("p", "local", e.local));
-    if (e.status && e.status !== "Lançamento") ci.appendChild(el("p", "status", e.status));
+    if (e.status) ci.appendChild(el("p", "status", e.status));
     if (e.resumo) ci.appendChild(el("p", "desc", e.resumo));
     if (N) {
       var st = el("button", "start"); st.type = "button"; st.appendChild(el("span", "", "Iniciar apresentação")); var cc = el("span", "c"); cc.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'; st.appendChild(cc);
