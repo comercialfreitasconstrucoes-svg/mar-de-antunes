@@ -30,6 +30,7 @@
     document.title = "Portal do Corretor | Freitas Construções";
     app.innerHTML = "";
     var g = el("section", "gate"), w = el("div", "wrap"), b = el("form", "box"); b.noValidate = true;
+    var lg = el("img", "glogo"); lg.src = "m/logos/freitas.png"; lg.alt = "Freitas Construções"; b.appendChild(lg);
     b.appendChild(el("p", "kicker", "Freitas Construções · Portal do corretor"));
     b.appendChild(el("h1", "", "Boas-vindas, parceiro"));
     b.appendChild(el("p", "desc", "Cadastre-se uma vez para acessar materiais, tabelas e disponibilidade de todos os empreendimentos da Freitas."));
@@ -66,7 +67,7 @@
   /* ---------- estrutura ---------- */
   function topo(voltar) {
     var t = el("header", "top"), w = el("div", "wrap");
-    var br = el("a", "brand"); br.href = "#"; br.innerHTML = "<b>FREITAS</b>"; br.appendChild(el("span", "bx", "PORTAL DO CORRETOR"));
+    var br = el("a", "brand"); br.href = "#"; br.innerHTML = '<img class="lg" src="m/logos/freitas.png" alt="Freitas Construções">'; br.appendChild(el("span", "bx", "PORTAL DO CORRETOR"));
     w.appendChild(br); w.appendChild(el("span", "sp"));
     if (voltar) { var v = el("a", "back"); v.href = "#"; v.innerHTML = IC.volta; v.appendChild(el("span", "", "Voltar")); w.appendChild(v); }
     t.appendChild(w); return t;
