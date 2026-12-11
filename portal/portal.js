@@ -33,7 +33,7 @@
     b.appendChild(el("p", "kicker", "Freitas Construções · Portal do corretor"));
     b.appendChild(el("h1", "", "Boas-vindas, parceiro"));
     b.appendChild(el("p", "desc", "Cadastre-se uma vez para acessar materiais, tabelas e disponibilidade de todos os empreendimentos da Freitas."));
-    var campos = [["nome", "Nome completo", "text", "name", ""], ["creci", "CRECI", "text", "off", " (opcional)"], ["tel", "WhatsApp", "tel", "tel", ""], ["email", "E-mail", "email", "email", ""]];
+    var campos = [["nome", "Nome completo", "text", "name", ""], ["creci", "CRECI", "text", "off", ""], ["tel", "WhatsApp", "tel", "tel", ""], ["email", "E-mail", "email", "email", ""]];
     var inp = {};
     campos.forEach(function (c) {
       var f = el("div", "f"), l = el("label"); l.htmlFor = "c_" + c[0]; l.textContent = c[1];
