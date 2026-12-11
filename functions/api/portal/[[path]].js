@@ -25,7 +25,7 @@ export async function onRequest({ request, env, params }) {
   if (rota === "cadastro" && request.method === "POST") {
     const nome = limpa(body.nome, 80), creci = limpa(body.creci, 20), email = limpa(body.email, 120).toLowerCase();
     const tel = String(body.tel || "").replace(/\D/g, "").slice(0, 15);
-    if (nome.length < 3 || tel.length < 10 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || body.site) return J({ ok: false, erro: "dados" }, 400);
+    if (nome.length < 3 || tel.length < 10 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return J({ ok: false, erro: "dados" }, 400);
     const ex = await env.DB.prepare("SELECT id, token, bloqueado FROM portal_corretores WHERE tel = ? OR email = ? ORDER BY id LIMIT 1").bind(tel, email).first();
     if (ex) {
       if (ex.bloqueado) return J({ ok: false, erro: "bloqueado" }, 403);

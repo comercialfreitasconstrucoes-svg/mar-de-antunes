@@ -43,14 +43,13 @@
       if (c[0] === "email") i.placeholder = "nome@email.com";
       f.appendChild(l); f.appendChild(i); b.appendChild(f); inp[c[0]] = i;
     });
-    var hp = el("input", "hp"); hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true"); b.appendChild(hp);
     var er = el("p", "err", aviso || ""); er.setAttribute("role", "alert");
     var go = el("button", "btn cheio"); go.type = "submit"; go.style.marginTop = "20px"; go.style.justifyContent = "center"; go.textContent = "Acessar o portal";
     b.appendChild(go); b.appendChild(er);
     b.appendChild(el("p", "lgpd", "Seu acesso fica lembrado neste aparelho. Seus dados são usados só pelo comercial da Freitas para falar com você sobre os empreendimentos."));
     b.addEventListener("submit", function (e) {
       e.preventDefault();
-      var v = { nome: inp.nome.value.trim(), creci: inp.creci.value.trim(), tel: inp.tel.value.replace(/\D/g, ""), email: inp.email.value.trim(), site: hp.value };
+      var v = { nome: inp.nome.value.trim(), creci: inp.creci.value.trim(), tel: inp.tel.value.replace(/\D/g, ""), email: inp.email.value.trim() };
       if (v.nome.length < 3) { er.textContent = "Informe seu nome completo."; inp.nome.focus(); return; }
       if (v.tel.length < 10) { er.textContent = "Informe seu WhatsApp com DDD."; inp.tel.focus(); return; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) { er.textContent = "Informe um e-mail válido."; inp.email.focus(); return; }
