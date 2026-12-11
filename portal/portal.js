@@ -83,6 +83,7 @@
   /* ---------- início ---------- */
   function inicio() {
     document.title = "Portal do Corretor | Freitas Construções";
+    document.body.classList.remove("ap", "nacapa"); AP = null;
     app.innerHTML = ""; app.appendChild(topo(false));
     var m = el("main", "wrap"), h = el("section", "hero");
     h.appendChild(el("p", "kicker", "Freitas Construções · 65 anos"));
@@ -113,47 +114,105 @@
     app.appendChild(m); app.appendChild(rodape()); scrollTo(0, 0);
   }
 
-  /* ---------- empreendimento ---------- */
+  /* ---------- empreendimento: apresentação por etapas ---------- */
+  var AP = null;
+  function conteudo(sc, s, e, ultimo) {
+    var base = nomeArq(e.nome + " " + s.titulo);
+    if (s.tipo === "video") {
+      var md = el("div", "media"), vd = el("video"); vd.controls = true; vd.playsInline = true; vd.preload = "none"; vd.poster = s.poster; vd.src = s.mp4; md.appendChild(vd); sc.appendChild(md);
+      vd.addEventListener("play", function () { ev("video", e.id + ":" + s.titulo); }, { once: true });
+      var b1 = el("div", "btns"); b1.appendChild(rastro(btn("Baixar vídeo", "MP4 · " + String(s.mb).replace(".", ",") + " MB", s.mp4, base + ".mp4"), e, s)); sc.appendChild(b1);
+    } else if (s.tipo === "book") {
+      livro(sc, s); var b2 = el("div", "btns"); b2.appendChild(rastro(btn("Baixar em PDF", s.paginas.length + " págs · " + String(s.mb).replace(".", ",") + " MB", s.pdf, base + ".pdf"), e, s)); sc.appendChild(b2);
+    } else if (s.tipo === "fotos") {
+      var gr = el("div", "grid" + (/planta/i.test(s.titulo) ? " planta" : ""));
+      s.itens.forEach(function (f, k) { var bt = el("button"); bt.type = "button"; bt.setAttribute("aria-label", "Ampliar foto " + (k + 1)); var im = el("img"); im.loading = "lazy"; im.src = f.t; im.alt = ""; bt.appendChild(im); bt.addEventListener("click", function () { visor(s, k); }); gr.appendChild(bt); });
+      sc.appendChild(gr); var b3 = el("div", "btns"); b3.appendChild(rastro(btn(s.itens.length > 1 ? "Baixar todas" : "Baixar", s.itens.length + (s.itens.length > 1 ? " fotos · " : " foto · ") + String(s.mb).replace(".", ",") + " MB", s.zip, base + ".zip"), e, s)); sc.appendChild(b3);
+    } else if (s.tipo === "tabelas") {
+      var tg = el("div", "tabs");
+      s.itens.forEach(function (t) { var a = el("a", "tab"); a.href = t.pdf; a.setAttribute("download", nomeArq(t.rotulo) + ".pdf"); var pv = el("div", "pv"); pv.style.backgroundImage = "url('" + t.previa + "')"; var tt = el("div", "tt"); tt.appendChild(el("span", "", t.rotulo)); tt.insertAdjacentHTML("beforeend", IC.dl); a.appendChild(pv); a.appendChild(tt); a.addEventListener("click", function () { ev("download", e.id + ":" + t.rotulo); }); tg.appendChild(a); });
+      sc.appendChild(tg);
+    } else if (s.tipo === "tabela-ao-vivo") {
+      if (s.link) { var bl = el("div", "btns"); var lk = btn("Ver disponibilidade e valores", "ao vivo", s.link, null, true); lk.addEventListener("click", function () { ev("abriu", e.id + ":disponibilidade"); }); bl.appendChild(lk); sc.appendChild(bl); }
+      tabelaAoVivo(sc, e);
+    }
+    if (ultimo) contato(sc, e);
+  }
+  function contato(sc, e) {
+    var loc = e.canal === "locacao" && D.contatoLocacao, C = loc ? D.contatoLocacao : D.contato;
+    var q = el("div", "quiet");
+    var txt = loc ? "Olá! Sou corretor(a) e tenho um cliente interessado em locação no " + e.nome + "." : "Olá, Erica! Sou corretor(a) e tenho interesse no " + e.nome + ".";
+    var a = el("a"); a.href = "https://wa.me/" + C.tel + "?text=" + encodeURIComponent(txt); a.target = "_blank"; a.rel = "noopener";
+    a.appendChild(document.createTextNode(loc ? "Falar com a locação da Freitas" : "Reservar com " + C.nome.split(" ")[0] + " (comercial da Freitas)")); a.appendChild(el("small", "", C.fmt));
+    a.addEventListener("click", function () { ev("contato", e.id); });
+    var v = el("a"); v.href = "#"; v.appendChild(document.createTextNode("Ver outros empreendimentos")); v.appendChild(el("small", "", "Portal do corretor"));
+    q.appendChild(a); q.appendChild(v); sc.appendChild(q);
+  }
   function emp(e) {
     document.title = e.nome + " | Portal do Corretor Freitas";
-    app.innerHTML = ""; app.appendChild(topo(true)); ev("abriu", e.id);
-    if (e.capa) { var cp = el("div", "capa"); cp.style.backgroundImage = "url('" + e.capa + "')"; app.appendChild(cp); }
-    var m = el("main", "wrap"), hd = el("section", "ehead" + (e.capa ? "" : " sem"));
-    hd.appendChild(el("p", "kicker", (e.canal === "venda" ? "Venda" : "Locação " + (e.sub || "").toLowerCase()) + " · " + e.local));
-    hd.appendChild(el("h1", "", e.nome)); hd.appendChild(el("p", "desc", e.resumo));
-    if (e.acoes) { var bs = el("div", "btns duo"); e.acoes.forEach(function (a, i) { var b = btn(a.rot, null, a.href, null, i === 0); b.addEventListener("click", function () { ev("abriu", e.id + ":" + a.href); }); bs.appendChild(b); }); hd.appendChild(bs); }
-    if (e.secoes.length > 1) { var ch = el("nav", "chips"); e.secoes.forEach(function (s, i) { var a = el("a", "", s.titulo); a.href = "#" + e.id; a.addEventListener("click", function (x) { x.preventDefault(); document.getElementById("s" + i).scrollIntoView({ behavior: "smooth" }); }); ch.appendChild(a); }); hd.appendChild(ch); }
-    m.appendChild(hd);
-    if (e.emBreve) { var v = el("div", "vazio", "Os materiais deste empreendimento estão sendo atualizados. Enquanto isso, fale com o comercial da Freitas para receber book, fotos e tabela."); m.appendChild(v); }
-    e.secoes.forEach(function (s, i) {
-      var sc = el("section", "sec"); sc.id = "s" + i;
-      sc.appendChild(el("p", "num", "Etapa " + (i + 1) + " de " + e.secoes.length)); sc.appendChild(el("h2", "", s.titulo)); if (s.desc) sc.appendChild(el("p", "desc", s.desc));
-      var base = nomeArq(e.nome + " " + s.titulo);
-      if (s.tipo === "video") {
-        var md = el("div", "media"), vd = el("video"); vd.controls = true; vd.playsInline = true; vd.preload = "none"; vd.poster = s.poster; vd.src = s.mp4; md.appendChild(vd); sc.appendChild(md);
-        vd.addEventListener("play", function () { ev("video", e.id + ":" + s.titulo); }, { once: true });
-        var b1 = el("div", "btns"); b1.appendChild(rastro(btn("Baixar vídeo", "MP4 · " + String(s.mb).replace(".", ",") + " MB", s.mp4, base + ".mp4"), e, s)); sc.appendChild(b1);
-      } else if (s.tipo === "book") {
-        livro(sc, s); var b2 = el("div", "btns"); b2.appendChild(rastro(btn("Baixar em PDF", s.paginas.length + " págs · " + String(s.mb).replace(".", ",") + " MB", s.pdf, base + ".pdf"), e, s)); sc.appendChild(b2);
-      } else if (s.tipo === "fotos") {
-        var gr = el("div", "grid" + (/planta/i.test(s.titulo) ? " planta" : ""));
-        s.itens.forEach(function (f, k) { var bt = el("button"); bt.type = "button"; bt.setAttribute("aria-label", "Ampliar foto " + (k + 1)); var im = el("img"); im.loading = "lazy"; im.src = f.t; im.alt = ""; bt.appendChild(im); bt.addEventListener("click", function () { visor(s, k); }); gr.appendChild(bt); });
-        sc.appendChild(gr); var b3 = el("div", "btns"); b3.appendChild(rastro(btn(s.itens.length > 1 ? "Baixar todas" : "Baixar", s.itens.length + (s.itens.length > 1 ? " fotos · " : " foto · ") + String(s.mb).replace(".", ",") + " MB", s.zip, base + ".zip"), e, s)); sc.appendChild(b3);
-      } else if (s.tipo === "tabelas") {
-        var tg = el("div", "tabs");
-        s.itens.forEach(function (t) { var a = el("a", "tab"); a.href = t.pdf; a.setAttribute("download", nomeArq(t.rotulo) + ".pdf"); var pv = el("div", "pv"); pv.style.backgroundImage = "url('" + t.previa + "')"; var tt = el("div", "tt"); tt.appendChild(el("span", "", t.rotulo)); tt.insertAdjacentHTML("beforeend", IC.dl); a.appendChild(pv); a.appendChild(tt); a.addEventListener("click", function () { ev("download", e.id + ":" + t.rotulo); }); tg.appendChild(a); });
-        sc.appendChild(tg);
-      } else if (s.tipo === "tabela-ao-vivo") {
-        tabelaAoVivo(sc, e);
-      }
-      m.appendChild(sc);
+    ev("abriu", e.id);
+    var N = e.secoes.length, cur = 0, chs = [];
+    app.innerHTML = ""; document.body.classList.add("ap");
+    /* topo */
+    var tp = el("header", "atop"), bk = el("a", "aback"); bk.href = "#"; bk.innerHTML = IC.volta; bk.appendChild(el("span", "", "Portal"));
+    var nm = el("span", "anome", e.nome);
+    var ib = el("button", "idxbtn"); ib.type = "button"; ib.appendChild(document.createTextNode("Índice")); ib.appendChild(el("i"));
+    tp.appendChild(bk); tp.appendChild(nm); tp.appendChild(ib); app.appendChild(tp);
+    /* progresso */
+    var pg = el("div", "progress"), sg = el("div", "segs"); sg.style.gridTemplateColumns = "repeat(" + N + ",minmax(0,1fr))";
+    for (var i = 0; i < N; i++) sg.appendChild(el("i", i === N - 1 ? "last" : ""));
+    var sl = el("div", "slab"), sl1 = el("span"), sl2 = el("span", "v", N + " · " + e.secoes[N - 1].titulo);
+    sl.appendChild(sl1); sl.appendChild(sl2); pg.appendChild(sg); pg.appendChild(sl); app.appendChild(pg);
+    /* capa */
+    var cv = el("section", "ch open"), bgx = el("div", "bg"); if (e.capa) bgx.style.backgroundImage = "url('" + e.capa + "')"; cv.appendChild(bgx);
+    var ci = el("div", "in");
+    if (e.logo) { var lg = el("img", "mark"); lg.src = e.logo; lg.alt = e.nome; ci.appendChild(lg); } else ci.appendChild(el("h1", "nomecapa", e.nome));
+    ci.appendChild(el("p", "for", "Material exclusivo para " + ((U && U.nome) || "").split(" ")[0]));
+    ci.appendChild(el("p", "local", e.local));
+    if (e.resumo) ci.appendChild(el("p", "desc", e.resumo));
+    if (N) {
+      var st = el("button", "start"); st.type = "button"; st.appendChild(el("span", "", "Iniciar apresentação")); var cc = el("span", "c"); cc.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'; st.appendChild(cc);
+      st.onclick = function () { ir(1); }; ci.appendChild(st);
+      ci.appendChild(el("p", "plantit", N + " etapas · toque para ir direto"));
+      var ol = el("ol", "plan");
+      e.secoes.forEach(function (s, k) { var li = el("li", k === N - 1 ? "v" : ""), b = el("button"); b.type = "button"; b.appendChild(el("span", "", String(k + 1))); b.appendChild(document.createTextNode(s.titulo)); b.onclick = function () { ir(k + 1); }; li.appendChild(b); ol.appendChild(li); });
+      ci.appendChild(ol);
+    } else { var vz = el("div", "vazio", "Os materiais deste empreendimento estão sendo atualizados. Fale com o comercial da Freitas para receber book, fotos e tabela."); ci.appendChild(vz); contato(ci, e); }
+    cv.appendChild(ci); app.appendChild(cv); chs.push(cv);
+    /* etapas */
+    e.secoes.forEach(function (s, k) {
+      var ch = el("section", "ch" + (k === N - 1 ? " fim" : "")), stg = el("div", "stage"), hd = el("div", "head");
+      hd.appendChild(el("p", "kicker2", "Etapa " + (k + 1) + " de " + N)); hd.appendChild(el("h2", "", s.titulo)); if (s.desc) hd.appendChild(el("p", "desc", s.desc));
+      stg.appendChild(hd); var corpo = el("div", "corpo"); stg.appendChild(corpo); ch.appendChild(stg); app.appendChild(ch); chs.push(ch);
+      ch._montar = function () { if (ch._ok) return; ch._ok = true; conteudo(corpo, s, e, k === N - 1); };
     });
-    var loc = e.canal === "locacao" && D.contatoLocacao, C = loc ? D.contatoLocacao : D.contato;
-    var ct = el("section", "contato"); ct.appendChild(el("p", "kicker", loc ? "Locação" : "Reservas")); ct.appendChild(el("h3", "", loc ? "Fale com a locação da Freitas" : "Fale com o comercial da Freitas"));
-    var txt = loc ? "Olá! Sou corretor(a) e tenho um cliente interessado em locação no " + e.nome + "." : "Olá, Erica! Sou corretor(a) e tenho interesse no " + e.nome + ".";
-    var cb = el("div", "btns"); cb.appendChild(btn(loc ? "Locação Freitas" : C.nome + " (" + C.cargo + ")", C.fmt, "https://wa.me/" + C.tel + "?text=" + encodeURIComponent(txt), null, true)); ct.appendChild(cb);
-    m.appendChild(ct);
-    app.appendChild(m); app.appendChild(rodape()); scrollTo(0, 0);
+    /* navegação */
+    var bt = el("nav", "bot"), pv = el("button", "prev"), nx = el("button", "next");
+    pv.type = nx.type = "button"; pv.innerHTML = IC.ant; pv.setAttribute("aria-label", "Etapa anterior");
+    var nt = el("span", "t"), ns = el("small"), nb = el("b"); nt.appendChild(ns); nt.appendChild(nb); nx.appendChild(nt); var nc = el("span", "c"); nc.innerHTML = IC.prox; nx.appendChild(nc);
+    bt.appendChild(pv); bt.appendChild(nx); app.appendChild(bt);
+    pv.onclick = function () { ir(cur - 1); };
+    nx.onclick = function () { if (cur >= N) location.hash = ""; else ir(cur + 1); };
+    /* índice */
+    var ix = el("div", "index"), ixi = el("div", "ixin"), ixt = el("div", "ixtop"); ixt.appendChild(el("b", "", e.nome)); var ixx = el("button"); ixx.type = "button"; ixx.innerHTML = IC.x; ixx.setAttribute("aria-label", "Fechar índice"); ixt.appendChild(ixx); ixi.appendChild(ixt);
+    var ixl = el("ol", "plan"); var l0 = el("li"), b0 = el("button"); b0.type = "button"; b0.appendChild(el("span", "", "·")); b0.appendChild(document.createTextNode("Início")); b0.onclick = function () { fx(); ir(0); }; l0.appendChild(b0); ixl.appendChild(l0);
+    e.secoes.forEach(function (s, k) { var li = el("li", k === N - 1 ? "v" : ""), b = el("button"); b.type = "button"; b.appendChild(el("span", "", String(k + 1))); b.appendChild(document.createTextNode(s.titulo)); b.onclick = function () { fx(); ir(k + 1); }; li.appendChild(b); ixl.appendChild(li); });
+    var lv = el("li"), bv = el("button"); bv.type = "button"; bv.appendChild(el("span", "", "‹")); bv.appendChild(document.createTextNode("Outros empreendimentos")); bv.onclick = function () { fx(); location.hash = ""; }; lv.appendChild(bv); ixl.appendChild(lv);
+    ixi.appendChild(ixl); ix.appendChild(ixi); app.appendChild(ix);
+    function fx() { ix.classList.remove("on"); }
+    ib.onclick = function () { ix.classList.add("on"); }; ixx.onclick = fx; ix.addEventListener("click", function (x) { if (x.target === ix) fx(); });
+    function ir(c) {
+      c = Math.max(0, Math.min(N, c));
+      chs.forEach(function (h, k) { h.classList.toggle("on", k === c); if (k !== c) h.querySelectorAll("video").forEach(function (v) { v.pause(); }); });
+      cur = c; if (chs[c]._montar) chs[c]._montar(); chs[c].scrollTop = 0;
+      document.body.classList.toggle("nacapa", c === 0);
+      sg.querySelectorAll("i").forEach(function (x, k) { x.classList.toggle("done", k < c - 1); x.classList.toggle("now", k === c - 1); });
+      sl1.innerHTML = ""; if (c) { sl1.appendChild(document.createTextNode("Etapa ")); sl1.appendChild(el("b", "", c + " de " + N)); sl1.appendChild(document.createTextNode(" · " + e.secoes[c - 1].titulo)); }
+      if (c >= N) { ns.textContent = "Concluído"; nb.textContent = "Ver outros empreendimentos"; } else { ns.textContent = "Continuar para"; nb.textContent = e.secoes[c].titulo; }
+      if (c > 0) ev("etapa", e.id + ":" + c);
+    }
+    AP = { ir: ir, fx: fx, get cur() { return cur; }, N: N };
+    ir(0); scrollTo(0, 0);
   }
   function rastro(a, e, s) { a.addEventListener("click", function () { ev("download", e.id + ":" + s.titulo); }); return a; }
   function livro(sc, s) {
@@ -209,6 +268,11 @@
     if (e) emp(e); else inicio();
   }
   window.addEventListener("hashchange", function () { if (U) rota(); });
+  document.addEventListener("keydown", function (k) {
+    if (!AP || document.querySelector(".lb") || /INPUT|TEXTAREA/.test((k.target || {}).tagName || "")) return;
+    if (k.target && k.target.closest && k.target.closest(".feed")) return;
+    if (k.key === "ArrowRight" && AP.cur < AP.N) AP.ir(AP.cur + 1); else if (k.key === "ArrowLeft" && AP.cur > 0) AP.ir(AP.cur - 1); else if (k.key === "Escape") AP.fx();
+  });
   fetch("dados.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) {
     D = j; U = ls(K);
     if (!U) return gate();
