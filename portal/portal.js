@@ -73,10 +73,15 @@
   }
   function rodape() {
     var f = el("footer"), w = el("div", "wrap"), c = D.contato;
-    var p = el("p", "", "Vendas e reservas: " + c.nome + " (" + c.cargo + "), " + c.fmt + "." + (D.contatoLocacao ? " Locação: " + D.contatoLocacao.fmt + "." : ""));
-    var p2 = el("p"); var a = el("a", "", "Falar pelo WhatsApp"); a.href = "https://wa.me/" + c.tel; a.target = "_blank"; a.rel = "noopener"; p2.appendChild(a);
+    var lst = el("div", "ctt");
+    [["Vendas", c], ["Locação", D.contatoLocacao]].forEach(function (x) {
+      if (!x[1]) return;
+      var r = el("p", "ctl"); r.appendChild(el("span", "ctk", x[0])); r.appendChild(el("span", "ctd", "·"));
+      var a = el("a", "", x[1].fmt); a.href = "https://wa.me/" + x[1].tel; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "WhatsApp de " + x[1].nome + ": " + x[1].fmt); r.appendChild(a);
+      r.appendChild(el("span", "ctd", "·")); r.appendChild(el("span", "ctn", x[1].nome)); lst.appendChild(r);
+    });
     var p3 = el("p", "", "Freitas Construções · 65 anos construindo em Pernambuco.");
-    w.appendChild(p); w.appendChild(p2); w.appendChild(p3); f.appendChild(w); return f;
+    w.appendChild(lst); w.appendChild(p3); f.appendChild(w); return f;
   }
 
   /* ---------- início ---------- */
