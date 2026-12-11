@@ -118,6 +118,10 @@
   var AP = null;
   function conteudo(sc, s, e, ultimo) {
     var base = nomeArq(e.nome + " " + s.titulo);
+    if (s.tipo === "multi") {
+      s.partes.forEach(function (p) { var bl = el("div", "parte"); bl.appendChild(el("h3", "", p.titulo)); if (p.desc) bl.appendChild(el("p", "desc", p.desc)); conteudo(bl, p, e, false); sc.appendChild(bl); });
+      if (ultimo) contato(sc, e); return;
+    }
     if (s.tipo === "video") {
       var md = el("div", "media"), vd = el("video"); vd.controls = true; vd.playsInline = true; vd.preload = "none"; vd.poster = s.poster; vd.src = s.mp4; md.appendChild(vd); sc.appendChild(md);
       vd.addEventListener("play", function () { ev("video", e.id + ":" + s.titulo); }, { once: true });
@@ -169,6 +173,7 @@
     if (e.logo) { var lg = el("img", "mark"); lg.src = e.logo; lg.alt = e.nome; ci.appendChild(lg); } else ci.appendChild(el("h1", "nomecapa", e.nome));
     ci.appendChild(el("p", "for", "Material exclusivo para " + ((U && U.nome) || "").split(" ")[0]));
     ci.appendChild(el("p", "local", e.local));
+    if (e.status && e.status !== "Lançamento") ci.appendChild(el("p", "status", e.status));
     if (e.resumo) ci.appendChild(el("p", "desc", e.resumo));
     if (N) {
       var st = el("button", "start"); st.type = "button"; st.appendChild(el("span", "", "Iniciar apresentação")); var cc = el("span", "c"); cc.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'; st.appendChild(cc);
