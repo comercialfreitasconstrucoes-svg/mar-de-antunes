@@ -28,13 +28,8 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #0b0d0e;box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.5);cursor:grab}
 .slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #0b0d0e;cursor:grab}
 .mlab{display:flex;justify-content:space-between;padding:0 6px;font:600 11px Inter,sans-serif;color:var(--mute)}.mlab span{width:14px;text-align:center}.mlab span.on{color:#fff}.mtag{margin:4px 2px 10px;font:600 16px Inter,sans-serif;color:#fff}.mtag span{color:#bfe9f5;font-weight:500}.mesinfo{display:none;margin:10px 2px 0;color:var(--ink);font-size:15px}.mesinfo span{color:var(--mute)}
-.hero{position:relative;overflow:hidden;background:#000}.hero img{display:block;width:100%;height:74svh;max-height:820px;object-fit:cover;object-position:42% 60%}
-#hcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hcap{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 22px) max(16px,env(safe-area-inset-left)) 70px;background:linear-gradient(180deg,rgba(8,10,12,.78),rgba(8,10,12,0))}
-.hcap h1{margin:6px 0 4px}.hsub{margin:0 0 14px;color:#e9efe9;font-size:16px}
-#bver{background:#fff;color:#111;border:0;border-radius:999px;padding:10px 18px;font:600 14px Inter,sans-serif;cursor:pointer}
-.stage{transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity 1.2s}.stage.far{transform:scale(1.18);opacity:.4}
 .card{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-height:110px}
+.limpa{margin-top:12px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 13px Inter,sans-serif;cursor:pointer}
 .card h2{margin:0 0 6px;font-size:18px;font-weight:600}
 .card p{margin:0 0 6px;color:#d9d4c9;line-height:1.55}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -47,18 +42,10 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 </style>
 </head>
 <body>
-<section class="hero" id="hero">
-  <img src="frente.webp" alt="Mar de Antunes Resort visto do mar" id="himg">
-  <canvas id="hcv"></canvas>
-  <div class="hcap">
-    <p class="k">Mar de Antunes Resort</p>
-    <h1>Ventilação e sol</h1>
-    <p class="hsub">A brisa do mar chega de frente para o resort.</p>
-    <button id="bver">Ver de cima</button>
-  </div>
-</section>
 <div class="wrap" id="aereo">
-  <p class="sub">Vista de cima. Toque em uma casa ou bloco.</p>
+  <p class="k">Mar de Antunes Resort</p>
+  <h1>Ventilação e sol</h1>
+  <p class="sub">Toque em uma casa ou bloco.</p>
   <div class="tabs" id="tabs">
     <button id="bplay" class="on">Simular o ano</button>
     <button class="sun" id="bsun">Caminho do sol</button>
@@ -170,9 +157,18 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
     var k=(cx-cv.width/2)*(-d.y)+(cy-cv.height/2)*d.x,bU=(cx-cv.width/2)*d.x+(cy-cv.height/2)*d.y;
     if(FG.length<4&&Math.random()<.03){var g={};nova(g,false,{k:k});g.b=bU-R*.9;FG.push(g)}
     FG=FG.filter(function(g){g.b+=g.v;desenha(g,d,ang,1);return g.b-g.L<bU+R*.5&&!(g.hit!==undefined&&g.b-g.L/2>g.hit)});
-    ctx.save();ctx.font='700 '+(12*dpr)+'px Inter,sans-serif';ctx.textAlign='center';ctx.lineWidth=4*dpr;ctx.strokeStyle='rgba(11,13,14,.85)';
-    [[ex,ey,1],[sx,sy,.7]].forEach(function(m){ctx.fillStyle='rgba(255,255,255,'+m[2]+')';ctx.beginPath();ctx.arc(m[0],m[1],5*dpr,0,6.29);ctx.fill()});
-    (sel&&sel[0]==='B'?[[ex-d.x*20*dpr,ey-d.y*20*dpr,'Vento chega aqui'],[sx+d.x*22*dpr,sy+d.y*22*dpr,'Lado protegido']]:[[ex-d.x*20*dpr,ey-d.y*20*dpr,'Vento entra'],[sx+d.x*22*dpr,sy+d.y*22*dpr,'Vento sai']]).forEach(function(m){var tw=ctx.measureText(m[2]).width/2+6*dpr,X=Math.min(cv.width-tw,Math.max(tw,m[0])),Y=Math.min(cv.height-8*dpr,Math.max(16*dpr,m[1]+4*dpr));ctx.strokeText(m[2],X,Y);ctx.fillStyle='#fff';ctx.fillText(m[2],X,Y)});
+    ctx.save();var tt=performance.now()/1000,isB=sel&&sel[0]==='B';
+    /* ponto onde o vento chega: núcleo branco com anel que pulsa */
+    var ph=(tt%1.6)/1.6;ctx.fillStyle='rgba(170,235,255,.28)';ctx.beginPath();ctx.arc(ex,ey,(10+16*ph)*dpr,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(200,245,255,'+(1-ph)+')';ctx.lineWidth=2.5*dpr;ctx.beginPath();ctx.arc(ex,ey,(8+22*ph)*dpr,0,6.29);ctx.stroke();
+    ctx.shadowColor='rgba(170,235,255,.95)';ctx.shadowBlur=14*dpr;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex,ey,7*dpr,0,6.29);ctx.fill();ctx.shadowBlur=0;
+    if(!isB){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(sx,sy,4*dpr,0,6.29);ctx.fill()}
+    var labs=isB?[[ex-d.x*30*dpr,ey-d.y*30*dpr,'Recebe a brisa']]:[[ex-d.x*30*dpr,ey-d.y*30*dpr,'Recebe a brisa'],[sx+d.x*24*dpr,sy+d.y*24*dpr,'A brisa segue']];
+    ctx.font='600 '+(12.5*dpr)+'px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    labs.forEach(function(m,k){var tw=ctx.measureText(m[2]).width,pw=tw+22*dpr,phh=26*dpr,X=Math.min(cv.width-pw/2-4*dpr,Math.max(pw/2+4*dpr,m[0])),Y=Math.min(cv.height-phh/2-4*dpr,Math.max(phh/2+4*dpr,m[1]));
+      ctx.fillStyle=k?'rgba(11,13,14,.62)':'rgba(11,13,14,.82)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(X-pw/2,Y-phh/2,pw,phh,phh/2);else ctx.rect(X-pw/2,Y-phh/2,pw,phh);ctx.fill();
+      if(!k){ctx.strokeStyle='rgba(170,235,255,.8)';ctx.lineWidth=1.2*dpr;ctx.stroke()}
+      ctx.fillStyle=k?'rgba(255,255,255,.8)':'#fff';ctx.fillText(m[2],X,Y+.5*dpr)});
     ctx.restore()}
   function start(){size();drawSun();step()}
   if(img.complete)start();else img.onload=start;
@@ -202,32 +198,16 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
     if(id==='BB')return['Bloco B','A fachada da piscina recebe o vento.','Fachada da piscina'];
     if(id==='BC')return['Bloco C','A fachada da piscina recebe o vento de frente.','Fachada da piscina'];
     return['Bloco D','A fachada da piscina recebe o vento de frente.','Fachada da piscina'];}
-  var card=document.getElementById('card'),sel=null;
+  var card=document.getElementById('card'),sel=null,CARD0=card.innerHTML;
+  function limpar(){sel=null;FOCO=null;FG=[];card.innerHTML=CARD0;document.querySelectorAll('.hs').forEach(function(e){e.classList.remove('on')})}
+  stage.addEventListener('click',function(){if(sel)limpar()});
   function show(id){sel=id;var e=document.querySelector('.hs[data-id="'+id+'"]');if(e)FG=[];FOCO=[parseFloat(e.style.left),parseFloat(e.style.top),parseFloat(e.style.left)+parseFloat(e.style.width),parseFloat(e.style.top)+parseFloat(e.style.height)];var t=info(id);card.innerHTML='';var h=document.createElement('h2');h.textContent=t[0];var p=document.createElement('p');p.textContent=t[1];var c=document.createElement('div');c.className='chips';
     [['Vento',nomeDir(alvo)+' · '+MESN[mes].toLowerCase()],['',t[2]]].forEach(function(x){var s=document.createElement('span');s.className='chip';s.textContent=x[0]?x[0]+': ':'';var b=document.createElement('b');b.textContent=x[1];s.appendChild(b);c.appendChild(s)});
-    card.appendChild(h);card.appendChild(p);card.appendChild(c);
+    card.appendChild(h);card.appendChild(p);card.appendChild(c);var x=document.createElement('button');x.className='limpa';x.textContent='Ver o resort todo';x.onclick=limpar;card.appendChild(x);
     document.querySelectorAll('.hs').forEach(function(e){e.classList.toggle('on',e.dataset.id===id)})}
-  function hs(id,l,t,r,b){var e=document.createElement('div');e.className='hs';e.dataset.id=id;e.style.left=l+'%';e.style.top=t+'%';e.style.width=(r-l)+'%';e.style.height=(b-t)+'%';e.onclick=function(){show(id)};stage.appendChild(e)}
+  function hs(id,l,t,r,b){var e=document.createElement('div');e.className='hs';e.dataset.id=id;e.style.left=l+'%';e.style.top=t+'%';e.style.width=(r-l)+'%';e.style.height=(b-t)+'%';e.onclick=function(ev){ev.stopPropagation();if(sel===id)limpar();else show(id)};stage.appendChild(e)}
   Object.keys(CASAS).forEach(function(k){var r=CASAS[k];hs('C'+k,r[0]/14.46,r[1]/11.90,r[2]/14.46,r[3]/11.90)});
   Object.keys(BLOCOS).forEach(function(k){var r=BLOCOS[k];hs('B'+k,r[0],r[1],r[2],r[3])});
-  /* abertura: vista do mar com a brisa chegando ao resort */
-  var hcv=document.getElementById('hcv'),hx=hcv.getContext('2d'),himg=document.getElementById('himg'),HG=[];
-  function hsize(){hcv.width=hcv.clientWidth*dpr;hcv.height=hcv.clientHeight*dpr}
-  function hnova(g,any){var w=hcv.width,h=hcv.height;g.x=Math.random()*w*1.1-w*.05;g.y=any?h*(.58+Math.random()*.42):h+40*dpr;g.ph=Math.random()*6.28;g.n=3+Math.floor(Math.random()*3);g.v=(1+Math.random()*.6)*dpr;g.a=.6+Math.random()*.4}
-  function hstep(){var w=hcv.width,h=hcv.height,t=performance.now()/1000,stopY=h*.56;hx.clearRect(0,0,w,h);hx.lineCap='round';
-    HG.forEach(function(g){var depth=Math.max(0,(g.y-stopY)/(h-stopY)),sc=.35+.65*depth;g.y-=g.v*(.4+.6*depth);g.x-=g.v*.18*(.4+.6*depth);
-      if(g.y<stopY+6*dpr){hnova(g,false);return}
-      var fade=Math.min(1,(g.y-stopY)/(50*dpr)),L=150*dpr*sc,gap=4*dpr*sc,A=8*dpr*sc;
-      for(var s2=0;s2<g.n;s2++){var off=(s2-(g.n-1)/2)*gap,prev=null;
-        for(var u=0;u<=1.0001;u+=.06){var yy=g.y-L/2+L*u,xx=g.x+off+A*Math.sin(u*6.28+g.ph-t*1.4)*Math.sin(Math.PI*u),al=Math.pow(Math.sin(Math.PI*u),1.4)*fade*g.a;
-          if(prev){hx.strokeStyle='rgba(255,255,255,'+(al*.75)+')';hx.lineWidth=(.5+1.4*al)*dpr*sc*1.4;hx.beginPath();hx.moveTo(prev[0],prev[1]);hx.lineTo(xx,yy);hx.stroke()}prev=[xx,yy]}}});
-    requestAnimationFrame(hstep)}
-  function hstart(){hsize();HG=[];for(var i=0;i<(window.innerWidth<600?14:24);i++){var g={};hnova(g,true);HG.push(g)}hstep()}
-  if(himg.complete)hstart();else himg.onload=hstart;window.addEventListener('resize',hsize);
-  /* zoom out ao chegar na vista de cima */
-  stage.classList.add('far');
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){stage.classList.remove('far');io.disconnect()}})},{threshold:.35});io.observe(stage);
-  document.getElementById('bver').onclick=function(){document.getElementById('aereo').scrollIntoView({behavior:'smooth'})};
 })();
 </script>
 </body>
