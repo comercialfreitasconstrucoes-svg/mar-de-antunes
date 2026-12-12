@@ -810,7 +810,7 @@ function st(n){var k=kk(n),x=SRV[k]||stM(k)||STATUS[k]||"d";return x==="v"?"r":x
 var FREITAS=["A-104","A-106","A-205","A-406","A-505","A-506","B-205","B-206","B-305","B-306","B-404","B-405","B-408","B-505","B-506","B-510","B-511","B1-C04","B1-C09","B1-C14","B1-C19","B2-C25","B2-C31","B2-C32"];
 function stRaw(n){var k=kk(n);if(FREITAS.indexOf(k)>=0)return "v";return SRV[k]||stM(k)||STATUS[k]||"d"}
 function refreshHS(){document.querySelectorAll(".cb").forEach(function(h){h.className="cb "+st(h.dataset.c)});document.querySelectorAll(".hs").forEach(function(h){h.className=h.dataset.n==="IMPL"?"hs imp "+st("C"+h.dataset.s):"hs "+nst(h.dataset.n,h.dataset.s)+(h.classList.contains("dn")?" dn":"")})}
-function syncStatus(){if(!WORKER_URL||!window.fetch)return;fetch(WORKER_URL+"/status",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&typeof j==="object"){SRV=filtraSRV(j);refreshHS()}}).catch(function(){})}
+function syncStatus(){if(!WORKER_URL||!window.fetch)return;var ok=function(j){if(j&&typeof j==="object"){SRV=filtraSRV(j);refreshHS()}};fetch(WORKER_URL+"/status",{cache:"no-store"}).then(function(r){return r.json()}).then(ok).catch(function(){fetch("/api/portal/status",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(ok).catch(function(){})})}
 function bnPT(){return B.id==="CD"?"Blocos C e D":isBg(B.id)?"Casa tipo "+B.id.slice(1):"Bloco "+B.id}
 function nst(k,s){var l=nums(k,s).map(st);return l.every(function(x){return x==="v"})?"v":(l.indexOf("d")<0?"r":"d")}
 function lab(n){var p=+n.charAt(0);return p===1?t("ter"):p===2?t("terr"):t("floor").replace("{n}",p)}
