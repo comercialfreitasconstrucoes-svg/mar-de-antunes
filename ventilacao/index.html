@@ -28,6 +28,11 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #0b0d0e;box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.5);cursor:grab}
 .slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #0b0d0e;cursor:grab}
 .mlab{display:flex;justify-content:space-between;padding:0 6px;font:600 11px Inter,sans-serif;color:var(--mute)}.mlab span{width:14px;text-align:center}.mlab span.on{color:#fff}.mtag{margin:4px 2px 10px;font:600 16px Inter,sans-serif;color:#fff}.mtag span{color:#bfe9f5;font-weight:500}.mesinfo{display:none;margin:10px 2px 0;color:var(--ink);font-size:15px}.mesinfo span{color:var(--mute)}
+.fsb{position:absolute;top:10px;right:10px;z-index:5;width:40px;height:40px;border-radius:12px;border:0;background:rgba(11,13,14,.72);color:#fff;display:grid;place-items:center;cursor:pointer}
+.fsw.cheia{position:fixed;inset:0;z-index:100;background:#050607;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.fsinfo,.fshint{display:none}.fsw.cheia .fsinfo{display:block;position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;background:rgba(11,13,14,.78);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;color:#fff}.fsinfo span{color:#bfe9f5;font-weight:500}
+@media (orientation:portrait){.fsw.cheia .fshint{display:block;position:fixed;left:0;right:0;top:calc(18px + env(safe-area-inset-top,0px));text-align:center;color:#9a968d;font:500 13px Inter,sans-serif}}
+.fsw.cheia .stage{width:min(100vw,calc(100svh*1.2154));border-radius:0;border:0}
 .card{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-height:110px}
 .limpa{margin-top:12px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 13px Inter,sans-serif;cursor:pointer}
 .card h2{margin:0 0 6px;font-size:18px;font-weight:600}
@@ -51,13 +56,14 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
     <button class="sun" id="bsun">Caminho do sol</button>
   </div>
   <div class="mtag" id="mtag"></div>
-  <div class="stage" id="stage">
+  <div class="fsw" id="fsw"><div class="fsinfo" id="fsinfo"></div><div class="fshint">Gire o celular para ver maior</div><div class="stage" id="stage">
+    <button class="fsb" id="fsb" aria-label="Tela cheia"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <img src="implantacao.webp" alt="Implantação do Mar de Antunes Resort" id="img">
     <canvas id="cv"></canvas>
     <svg class="ov" id="windov" viewBox="0 0 1000 823" preserveAspectRatio="none"></svg>
     <svg class="ov" id="sunov" viewBox="0 0 1000 823" preserveAspectRatio="none"></svg>
     <svg class="rose" id="rose" viewBox="-60 -60 120 120"></svg>
-  </div>
+  </div></div>
   <div class="meses" id="meses"></div>
   <p class="mesinfo" id="mesinfo"></p>
   <div class="card" id="card">
@@ -179,7 +185,7 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   RG.oninput=function(){setPlay(false);irMes(+RG.value)};MB.appendChild(RG);
   var LB=document.createElement('div');LB.className='mlab';MES.forEach(function(m){var sp=document.createElement('span');sp.textContent=m[0];LB.appendChild(sp)});MB.appendChild(LB);
   function irMes(i){mes=i;alvo=MAZ[i];RG.value=i;[].forEach.call(LB.children,function(b,k){b.classList.toggle('on',k===i)});
-    var T=document.getElementById('mtag');T.textContent='';var t1=document.createElement('span');T.textContent=MESN[i]+' · ';t1.textContent='vento '+nomeDir(MAZ[i]);T.appendChild(t1);MI.textContent='';var bb=document.createElement('b');bb.textContent=MESN[i];MI.appendChild(bb);var sp=document.createElement('span');sp.textContent=' · vento de '+nomeDir(MAZ[i]);MI.appendChild(sp);
+    var T=document.getElementById('mtag');T.textContent='';var t1=document.createElement('span');T.textContent=MESN[i]+' · ';t1.textContent='vento '+nomeDir(MAZ[i]);T.appendChild(t1);var F=document.getElementById('fsinfo');F.textContent=T.firstChild.textContent;var t2=document.createElement('span');t2.textContent=t1.textContent;F.appendChild(t2);MI.textContent='';var bb=document.createElement('b');bb.textContent=MESN[i];MI.appendChild(bb);var sp=document.createElement('span');sp.textContent=' · vento de '+nomeDir(MAZ[i]);MI.appendChild(sp);
     drawSun();if(sel)show(sel)}
   function setPlay(v){play=v;BP.classList.toggle('on',v);BP.textContent=v?'Pausar simulação':'Simular o ano';clearInterval(timer);if(v)timer=setInterval(function(){irMes((mes+1)%12)},2600)}
   BP.onclick=function(){setPlay(!play)};
@@ -208,6 +214,14 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   function hs(id,l,t,r,b){var e=document.createElement('div');e.className='hs';e.dataset.id=id;e.style.left=l+'%';e.style.top=t+'%';e.style.width=(r-l)+'%';e.style.height=(b-t)+'%';e.onclick=function(ev){ev.stopPropagation();if(sel===id)limpar();else show(id)};stage.appendChild(e)}
   Object.keys(CASAS).forEach(function(k){var r=CASAS[k];hs('C'+k,r[0]/14.46,r[1]/11.90,r[2]/14.46,r[3]/11.90)});
   Object.keys(BLOCOS).forEach(function(k){var r=BLOCOS[k];hs('B'+k,r[0],r[1],r[2],r[3])});
+  /* tela cheia */
+  var fsw=document.getElementById('fsw'),fsb=document.getElementById('fsb'),ICO_IN=fsb.innerHTML,ICO_OUT='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function cheia(on){fsw.classList.toggle('cheia',on);fsb.innerHTML=on?ICO_OUT:ICO_IN;fsb.setAttribute('aria-label',on?'Fechar tela cheia':'Tela cheia');document.body.style.overflow=on?'hidden':'';
+    try{if(on&&fsw.requestFullscreen)fsw.requestFullscreen().catch(function(){});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(function(){})}catch(e){}
+    setTimeout(function(){size();drawSun()},60);setTimeout(function(){size();drawSun()},400)}
+  fsb.onclick=function(ev){ev.stopPropagation();cheia(!fsw.classList.contains('cheia'))};
+  document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&fsw.classList.contains('cheia'))cheia(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fsw.classList.contains('cheia'))cheia(false)});
 })();
 </script>
 </body>
