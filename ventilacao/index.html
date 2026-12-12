@@ -24,7 +24,16 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .hs:hover{background:rgba(201,162,95,.18);outline-color:rgba(201,162,95,.6)}
 .hs.on{background:rgba(201,162,95,.3);outline:2px solid var(--gold)}
 .rose{position:absolute;right:2%;bottom:3%;width:clamp(64px,13%,130px);aspect-ratio:1;pointer-events:none}
-.meses{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:12px}.meses button{background:var(--bg2);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:8px 0;font:600 12px Inter,sans-serif;cursor:pointer;min-width:0}.meses button.on{background:var(--ink);color:#111;border-color:var(--ink)}.mesinfo{margin:10px 2px 0;color:var(--ink);font-size:15px}.mesinfo span{color:var(--mute)}
+.meses{margin-top:14px;padding:0 4px}.slider{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,#3a4a52,#7fb6c8,#3a4a52);outline:none;margin:14px 0 14px}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #0b0d0e;box-shadow:0 0 0 2px #fff,0 2px 10px rgba(0,0,0,.5);cursor:grab}
+.slider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #0b0d0e;cursor:grab}
+.mlab{display:flex;justify-content:space-between;padding:0 6px;font:600 11px Inter,sans-serif;color:var(--mute)}.mlab span{width:14px;text-align:center}.mlab span.on{color:#fff}.mtag{margin:4px 2px 10px;font:600 16px Inter,sans-serif;color:#fff}.mtag span{color:#bfe9f5;font-weight:500}.mesinfo{display:none;margin:10px 2px 0;color:var(--ink);font-size:15px}.mesinfo span{color:var(--mute)}
+.hero{position:relative;overflow:hidden;background:#000}.hero img{display:block;width:100%;height:74svh;max-height:820px;object-fit:cover;object-position:42% 60%}
+#hcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hcap{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 22px) max(16px,env(safe-area-inset-left)) 70px;background:linear-gradient(180deg,rgba(8,10,12,.78),rgba(8,10,12,0))}
+.hcap h1{margin:6px 0 4px}.hsub{margin:0 0 14px;color:#e9efe9;font-size:16px}
+#bver{background:#fff;color:#111;border:0;border-radius:999px;padding:10px 18px;font:600 14px Inter,sans-serif;cursor:pointer}
+.stage{transition:transform 1.2s cubic-bezier(.2,.7,.2,1),opacity 1.2s}.stage.far{transform:scale(1.18);opacity:.4}
 .card{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-height:110px}
 .card h2{margin:0 0 6px;font-size:18px;font-weight:600}
 .card p{margin:0 0 6px;color:#d9d4c9;line-height:1.55}
@@ -38,14 +47,23 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 </style>
 </head>
 <body>
-<div class="wrap">
-  <p class="k">Mar de Antunes Resort · Praia de Antunes, Maragogi/AL</p>
-  <h1>Ventilação e sol</h1>
-  <p class="sub">De onde vem o vento e por onde o sol nasce e se põe no resort. Toque em uma casa ou em um bloco para ver como ele recebe a brisa.</p>
+<section class="hero" id="hero">
+  <img src="frente.webp" alt="Mar de Antunes Resort visto do mar" id="himg">
+  <canvas id="hcv"></canvas>
+  <div class="hcap">
+    <p class="k">Mar de Antunes Resort</p>
+    <h1>Ventilação e sol</h1>
+    <p class="hsub">A brisa do mar chega de frente para o resort.</p>
+    <button id="bver">Ver de cima</button>
+  </div>
+</section>
+<div class="wrap" id="aereo">
+  <p class="sub">Vista de cima. Toque em uma casa ou bloco.</p>
   <div class="tabs" id="tabs">
     <button id="bplay" class="on">Simular o ano</button>
     <button class="sun" id="bsun">Caminho do sol</button>
   </div>
+  <div class="mtag" id="mtag"></div>
   <div class="stage" id="stage">
     <img src="implantacao.webp" alt="Implantação do Mar de Antunes Resort" id="img">
     <canvas id="cv"></canvas>
@@ -57,15 +75,9 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   <p class="mesinfo" id="mesinfo"></p>
   <div class="card" id="card">
     <h2>Brisa do mar</h2>
-    <p>O vento predominante em Maragogi vem de sudeste, do lado do mar. Ele entra pela praia, passa pelas casas e pelas piscinas e atravessa o resort.</p>
-    <div class="chips"><span class="chip">Toque em uma casa ou bloco</span></div>
+    <p>O vento vem do mar e atravessa o resort.</p>
   </div>
-  <div class="legend">
-    <div><b>Sudeste, a média do ano</b>É a direção predominante medida em Maragogi, vindo do mar, com velocidade média em torno de 5 m/s.</div>
-    <div><b>Outubro a abril</b>Predomina o vento de leste, entrando pela esquerda da imagem, do lado da Casa 01.</div>
-    <div><b>Maio a setembro</b>O vento gira para sudeste e sul-sudeste, entrando de frente e pela direita, do lado do Bloco A.</div>
-  </div>
-  <p class="note">Direção predominante dos ventos na região de Maragogi, segundo estudos com dados de estações meteorológicas. A direção de cada mês é uma aproximação a partir desses estudos. O vento junto a cada unidade varia com os prédios, as casas e a vegetação. Imagem ilustrativa.</p>
+  <p class="note">Direção predominante dos ventos na região. Imagem ilustrativa.</p>
 </div>
 <script>
 (function(){
@@ -94,16 +106,19 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   function edge(az,ins){var d=scr(az),W=1000,H=823,cx=W/2,cy=H/2,tx=(d.x>0?(W-ins-cx):(ins-cx))/(d.x||1e-9),ty=(d.y>0?(H-ins-cy):(ins-cy))/(d.y||1e-9),t=Math.min(Math.abs(tx),Math.abs(ty));return {x:cx+d.x*t,y:cy+d.y*t}}
   function drawSun(){
     if(!showSun){sunov.innerHTML='';return}
-    var s='';
-    var az=nasc(mes);[[90,270,'equinócio',.5]].forEach(function(d){
-      var a=edge(d[0],46),b=edge(d[1],46);
-      s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#f0b45a" stroke-width="2" stroke-dasharray="6 10" opacity=".35"/>';
-    });
-    var a0=edge(az,46),b0=edge(360-az,46);s+='<line x1="'+a0.x+'" y1="'+a0.y+'" x2="'+b0.x+'" y2="'+b0.y+'" stroke="#f0b45a" stroke-width="3" stroke-dasharray="10 9" opacity=".95"/>';
-    var a=edge(az,46),b=edge(360-az,46);
-    s+='<circle cx="'+a.x+'" cy="'+a.y+'" r="14" fill="#f0b45a"/><text x="'+a.x+'" y="'+(a.y<80?a.y+44:a.y-24)+'" text-anchor="middle" font-family="Inter" font-size="22" font-weight="700" fill="#f0b45a" stroke="#0b0d0e" stroke-width="6" paint-order="stroke">Nascente</text>';
-    s+='<circle cx="'+b.x+'" cy="'+b.y+'" r="14" fill="none" stroke="#f0b45a" stroke-width="3"/><text x="'+b.x+'" y="'+(b.y-24)+'" text-anchor="middle" font-family="Inter" font-size="22" font-weight="700" fill="#f0b45a" stroke="#0b0d0e" stroke-width="6" paint-order="stroke">Poente</text>';
-    sunov.innerHTML=s;
+    var W=1000,H=823,cx=W/2,cy=H/2,R=Math.min(W,H)*.49,phi=-9*Math.PI/180,de=DEC[mes]*Math.PI/180,H0=Math.acos(-Math.tan(phi)*Math.tan(de)),pts=[];
+    for(var k=0;k<=60;k++){var h=-H0+2*H0*k/60,sa=Math.sin(phi)*Math.sin(de)+Math.cos(phi)*Math.cos(de)*Math.cos(h),alt=Math.asin(Math.max(-1,Math.min(1,sa))),
+      az=Math.atan2(-Math.cos(de)*Math.sin(h),Math.sin(de)*Math.cos(phi)-Math.cos(de)*Math.cos(h)*Math.sin(phi))*180/Math.PI;
+      var r=R*(1-Math.max(0,alt)*2/Math.PI),dd=scr(az);pts.push([cx+dd.x*r,cy+dd.y*r])}
+    var dpath='M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L'),a=pts[0],b=pts[pts.length-1];
+    var sv='<defs><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".25"/><stop offset=".5" stop-color="#ffd86b"/><stop offset="1" stop-color="#ff7a3c" stop-opacity=".25"/></linearGradient>'+
+      '<filter id="sgl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><radialGradient id="sball"><stop offset="0" stop-color="#fff7d6"/><stop offset=".45" stop-color="#ffd25a"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient></defs>';
+    sv+='<path d="'+dpath+'" fill="none" stroke="url(#sg)" stroke-width="14" opacity=".55" filter="url(#sgl)"/>';
+    sv+='<path id="spath" d="'+dpath+'" fill="none" stroke="url(#sg)" stroke-width="4" stroke-linecap="round"/>';
+    sv+='<circle r="26" fill="url(#sball)"><animateMotion dur="9s" repeatCount="indefinite" rotate="0"><mpath href="#spath"/></animateMotion></circle>';
+    [[a,'Nascer'],[b,'Pôr']].forEach(function(m){var p=m[0],lx=Math.min(W-60,Math.max(60,p[0])),ly=Math.min(H-14,Math.max(28,p[1]+(p[1]<H/2?-16:30)));
+      sv+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#ffd25a"/><text x="'+lx+'" y="'+ly+'" text-anchor="middle" font-family="Inter" font-size="20" font-weight="600" fill="#ffe3a3" stroke="rgba(11,13,14,.8)" stroke-width="5" paint-order="stroke">'+m[1]+'</text>'});
+    sunov.innerHTML=sv;
   }
   var windov=document.getElementById('windov');
   function drawArrows(){var d=scr(wind+180),px=-d.y,py=d.x,cx=500,cy=411,ang=Math.atan2(d.y,d.x)*180/Math.PI,s='';
@@ -164,9 +179,11 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   window.addEventListener('resize',function(){size();drawSun()});
   /* abas */
   var MB=document.getElementById('meses'),MI=document.getElementById('mesinfo'),BP=document.getElementById('bplay');
-  MES.forEach(function(m,i){var b=document.createElement('button');b.textContent=m;b.onclick=function(){setPlay(false);irMes(i)};MB.appendChild(b)});
-  function irMes(i){mes=i;alvo=MAZ[i];[].forEach.call(MB.children,function(b,k){b.classList.toggle('on',k===i)});
-    MI.textContent='';var bb=document.createElement('b');bb.textContent=MESN[i];MI.appendChild(bb);var sp=document.createElement('span');sp.textContent=' · vento de '+nomeDir(MAZ[i]);MI.appendChild(sp);
+  var RG=document.createElement('input');RG.type='range';RG.min=0;RG.max=11;RG.step=1;RG.className='slider';RG.setAttribute('aria-label','Mês');
+  RG.oninput=function(){setPlay(false);irMes(+RG.value)};MB.appendChild(RG);
+  var LB=document.createElement('div');LB.className='mlab';MES.forEach(function(m){var sp=document.createElement('span');sp.textContent=m[0];LB.appendChild(sp)});MB.appendChild(LB);
+  function irMes(i){mes=i;alvo=MAZ[i];RG.value=i;[].forEach.call(LB.children,function(b,k){b.classList.toggle('on',k===i)});
+    var T=document.getElementById('mtag');T.textContent='';var t1=document.createElement('span');T.textContent=MESN[i]+' · ';t1.textContent='vento '+nomeDir(MAZ[i]);T.appendChild(t1);MI.textContent='';var bb=document.createElement('b');bb.textContent=MESN[i];MI.appendChild(bb);var sp=document.createElement('span');sp.textContent=' · vento de '+nomeDir(MAZ[i]);MI.appendChild(sp);
     drawSun();if(sel)show(sel)}
   function setPlay(v){play=v;BP.classList.toggle('on',v);BP.textContent=v?'Pausar simulação':'Simular o ano';clearInterval(timer);if(v)timer=setInterval(function(){irMes((mes+1)%12)},2600)}
   BP.onclick=function(){setPlay(!play)};
@@ -178,21 +195,39 @@ canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
   
   function info(id){var vn=nomeDir(alvo);
     if(id[0]==='C'){var n=+id.slice(1);
-      if(n<=11)return['Casa '+id.slice(1)+' · primeira fileira','De frente para o mar. A brisa de '+vn+' chega direto da praia, sem nada na frente. A fachada voltada para o mar recebe o vento de frente e o sol da manhã.','Brisa direta do mar'];
-      if(n<=21)return['Casa '+id.slice(1)+' · segunda fileira','A brisa do mar chega pelos corredores entre as casas da primeira fileira e pelos jardins.','Brisa entre as casas da frente'];
-      return['Casa '+id.slice(1)+' · terceira fileira','Junto às piscinas. A brisa chega depois de passar pelas casas e pelos coqueiros, e circula pelas áreas abertas da piscina.','Brisa pelas áreas abertas'];}
-    if(id==='BA')return['Bloco A','O bloco fica perpendicular à praia, com a ponta voltada para o mar: os apartamentos da ponta, como o 101 e o 102, ficam de frente para o mar e para a brisa de sudeste. As fachadas laterais recebem o vento de lado, e qual delas recebe mais muda com a estação: de outubro a abril, com o vento leste, é a fachada voltada para o nordeste; de maio a setembro, com o vento sul-sudeste, é a voltada para o sudoeste.','Ponta de frente para o vento'];
-    if(id==='BB')return['Bloco B','Fica em diagonal, com a fachada principal voltada para o mar e para as piscinas. A brisa de '+vn+' chega pela piscina e encontra a fachada levemente na diagonal.','Brisa pela piscina'];
-    if(id==='BC')return['Bloco C','Paralelo à praia, com a fachada principal voltada para o mar e para a piscina. A brisa de '+vn+' chega de frente, depois de passar pelas casas e pela piscina.','Fachada de frente para o vento'];
-    return['Bloco D','Paralelo à praia, com a fachada principal voltada para o mar e para a piscina. A brisa de '+vn+' chega de frente, depois de passar pelas casas e pela piscina.','Fachada de frente para o vento'];}
+      if(n<=11)return['Casa '+id.slice(1),'Recebe a brisa direto do mar.','Frente mar'];
+      if(n<=21)return['Casa '+id.slice(1),'A brisa chega entre as casas da frente.','Segunda fileira'];
+      return['Casa '+id.slice(1),'A brisa chega pela área das piscinas.','Terceira fileira'];}
+    if(id==='BA')return['Bloco A','A ponta do bloco fica de frente para o mar e para o vento.','Ponta de frente para o vento'];
+    if(id==='BB')return['Bloco B','A fachada da piscina recebe o vento.','Fachada da piscina'];
+    if(id==='BC')return['Bloco C','A fachada da piscina recebe o vento de frente.','Fachada da piscina'];
+    return['Bloco D','A fachada da piscina recebe o vento de frente.','Fachada da piscina'];}
   var card=document.getElementById('card'),sel=null;
   function show(id){sel=id;var e=document.querySelector('.hs[data-id="'+id+'"]');if(e)FG=[];FOCO=[parseFloat(e.style.left),parseFloat(e.style.top),parseFloat(e.style.left)+parseFloat(e.style.width),parseFloat(e.style.top)+parseFloat(e.style.height)];var t=info(id);card.innerHTML='';var h=document.createElement('h2');h.textContent=t[0];var p=document.createElement('p');p.textContent=t[1];var c=document.createElement('div');c.className='chips';
-    [['Vento',nomeDir(alvo)+' em '+MESN[mes].toLowerCase()],['Exposição',t[2]]].forEach(function(x){var s=document.createElement('span');s.className='chip';s.textContent=x[0]+': ';var b=document.createElement('b');b.textContent=x[1];s.appendChild(b);c.appendChild(s)});
+    [['Vento',nomeDir(alvo)+' · '+MESN[mes].toLowerCase()],['',t[2]]].forEach(function(x){var s=document.createElement('span');s.className='chip';s.textContent=x[0]?x[0]+': ':'';var b=document.createElement('b');b.textContent=x[1];s.appendChild(b);c.appendChild(s)});
     card.appendChild(h);card.appendChild(p);card.appendChild(c);
     document.querySelectorAll('.hs').forEach(function(e){e.classList.toggle('on',e.dataset.id===id)})}
   function hs(id,l,t,r,b){var e=document.createElement('div');e.className='hs';e.dataset.id=id;e.style.left=l+'%';e.style.top=t+'%';e.style.width=(r-l)+'%';e.style.height=(b-t)+'%';e.onclick=function(){show(id)};stage.appendChild(e)}
   Object.keys(CASAS).forEach(function(k){var r=CASAS[k];hs('C'+k,r[0]/14.46,r[1]/11.90,r[2]/14.46,r[3]/11.90)});
   Object.keys(BLOCOS).forEach(function(k){var r=BLOCOS[k];hs('B'+k,r[0],r[1],r[2],r[3])});
+  /* abertura: vista do mar com a brisa chegando ao resort */
+  var hcv=document.getElementById('hcv'),hx=hcv.getContext('2d'),himg=document.getElementById('himg'),HG=[];
+  function hsize(){hcv.width=hcv.clientWidth*dpr;hcv.height=hcv.clientHeight*dpr}
+  function hnova(g,any){var w=hcv.width,h=hcv.height;g.x=Math.random()*w*1.1-w*.05;g.y=any?h*(.58+Math.random()*.42):h+40*dpr;g.ph=Math.random()*6.28;g.n=3+Math.floor(Math.random()*3);g.v=(1+Math.random()*.6)*dpr;g.a=.6+Math.random()*.4}
+  function hstep(){var w=hcv.width,h=hcv.height,t=performance.now()/1000,stopY=h*.56;hx.clearRect(0,0,w,h);hx.lineCap='round';
+    HG.forEach(function(g){var depth=Math.max(0,(g.y-stopY)/(h-stopY)),sc=.35+.65*depth;g.y-=g.v*(.4+.6*depth);g.x-=g.v*.18*(.4+.6*depth);
+      if(g.y<stopY+6*dpr){hnova(g,false);return}
+      var fade=Math.min(1,(g.y-stopY)/(50*dpr)),L=150*dpr*sc,gap=4*dpr*sc,A=8*dpr*sc;
+      for(var s2=0;s2<g.n;s2++){var off=(s2-(g.n-1)/2)*gap,prev=null;
+        for(var u=0;u<=1.0001;u+=.06){var yy=g.y-L/2+L*u,xx=g.x+off+A*Math.sin(u*6.28+g.ph-t*1.4)*Math.sin(Math.PI*u),al=Math.pow(Math.sin(Math.PI*u),1.4)*fade*g.a;
+          if(prev){hx.strokeStyle='rgba(255,255,255,'+(al*.75)+')';hx.lineWidth=(.5+1.4*al)*dpr*sc*1.4;hx.beginPath();hx.moveTo(prev[0],prev[1]);hx.lineTo(xx,yy);hx.stroke()}prev=[xx,yy]}}});
+    requestAnimationFrame(hstep)}
+  function hstart(){hsize();HG=[];for(var i=0;i<(window.innerWidth<600?14:24);i++){var g={};hnova(g,true);HG.push(g)}hstep()}
+  if(himg.complete)hstart();else himg.onload=hstart;window.addEventListener('resize',hsize);
+  /* zoom out ao chegar na vista de cima */
+  stage.classList.add('far');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){stage.classList.remove('far');io.disconnect()}})},{threshold:.35});io.observe(stage);
+  document.getElementById('bver').onclick=function(){document.getElementById('aereo').scrollIntoView({behavior:'smooth'})};
 })();
 </script>
 </body>
