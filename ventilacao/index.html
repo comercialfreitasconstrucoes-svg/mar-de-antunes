@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ventilação e sol | Mar de Antunes Resort</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d0e;--bg2:#141718;--line:#262a2c;--ink:#efeae0;--mute:#9a968d;--gold:#c9a25f;--wind:#7fd3e6;--sun:#f0b45a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+.k{color:var(--gold);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;margin:0}
+h1{font-weight:500;font-size:clamp(26px,5vw,38px);letter-spacing:-.02em;margin:8px 0 6px}
+.sub{color:var(--mute);margin:0 0 18px;line-height:1.5;max-width:640px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 13px Inter,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--gold);border-color:var(--gold);color:#17120a}
+.tabs .sun.on{background:var(--sun);border-color:var(--sun)}
+.stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
+.stage img{display:block;width:100%;height:auto;filter:saturate(.9) brightness(.82)}
+canvas,svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hs{position:absolute;border-radius:6px;cursor:pointer;outline:1px solid transparent;transition:background .2s,outline-color .2s}
+.hs:hover{background:rgba(201,162,95,.18);outline-color:rgba(201,162,95,.6)}
+.hs.on{background:rgba(201,162,95,.3);outline:2px solid var(--gold)}
+.rose{position:absolute;right:2%;bottom:3%;width:clamp(64px,13%,130px);aspect-ratio:1;pointer-events:none}
+.card{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-height:110px}
+.card h2{margin:0 0 6px;font-size:18px;font-weight:600}
+.card p{margin:0 0 6px;color:#d9d4c9;line-height:1.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--mute)}
+.chip b{color:var(--ink);font-weight:600}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.legend div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13px;color:var(--mute);line-height:1.5}
+.legend b{display:block;color:var(--ink);font-size:13px;margin-bottom:4px}
+.note{color:var(--mute);font-size:12px;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="k">Mar de Antunes Resort · Praia de Antunes, Maragogi/AL</p>
+  <h1>Ventilação e sol</h1>
+  <p class="sub">De onde vem o vento e por onde o sol nasce e se põe no resort. Toque em uma casa ou em um bloco para ver como ele recebe a brisa.</p>
+  <div class="tabs" id="tabs">
+    <button data-w="135" class="on">Vento sudeste · ano todo</button>
+    <button data-w="90">Vento leste · verão</button>
+    <button data-w="180">Vento sul · inverno</button>
+    <button class="sun" id="bsun">Caminho do sol</button>
+  </div>
+  <div class="stage" id="stage">
+    <img src="implantacao.webp" alt="Implantação do Mar de Antunes Resort" id="img">
+    <canvas id="cv"></canvas>
+    <svg class="ov" id="windov" viewBox="0 0 1000 823" preserveAspectRatio="none"></svg>
+    <svg class="ov" id="sunov" viewBox="0 0 1000 823" preserveAspectRatio="none"></svg>
+    <svg class="rose" id="rose" viewBox="-60 -60 120 120"></svg>
+  </div>
+  <div class="card" id="card">
+    <h2>Brisa do mar</h2>
+    <p>O vento predominante em Maragogi vem de sudeste, do lado do mar. Ele entra pela praia, passa pelas casas e pelas piscinas e atravessa o resort.</p>
+    <div class="chips"><span class="chip">Toque em uma casa ou bloco</span></div>
+  </div>
+  <div class="legend">
+    <div><b>Sudeste, o ano todo</b>É o vento mais frequente na região, vindo do mar, com velocidade média em torno de 5 m/s.</div>
+    <div><b>Verão</b>De outubro a março o vento também sopra de leste, entrando pelo mar mais à esquerda da imagem.</div>
+    <div><b>Inverno</b>De abril a setembro aparece também o vento sul, entrando mais pela direita, do lado do Bloco A.</div>
+  </div>
+  <p class="note">Direção predominante dos ventos na região de Maragogi, segundo estudos com dados de estações meteorológicas. O vento junto a cada unidade varia com os prédios, as casas e a vegetação. Imagem ilustrativa.</p>
+</div>
+<script>
+(function(){
+  var UP=122; /* azimute (graus) para onde aponta o alto da imagem */
+  var img=document.getElementById('img'),cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+  var wind=135,showSun=false;
+  function scr(az){var a=(az-UP)*Math.PI/180;return {x:Math.sin(a),y:-Math.cos(a)}}
+  /* rosa dos ventos */
+  var rose=document.getElementById('rose');
+  function drawRose(){
+    var s='<circle r="52" fill="rgba(11,13,14,.72)" stroke="rgba(239,234,224,.25)"/>';
+    var L=[['N',0],['L',90],['S',180],['O',270]];
+    s+='<g transform="rotate('+(-UP)+')">';
+    s+='<path d="M0 -40 L7 0 L0 6 L-7 0 Z" fill="#c9a25f"/><path d="M0 40 L7 0 L0 -6 L-7 0 Z" fill="rgba(239,234,224,.45)"/>';
+    s+='</g>';
+    L.forEach(function(l){var p=scr(l[1]);s+='<text x="'+(p.x*46)+'" y="'+(p.y*46+4)+'" text-anchor="middle" font-family="Inter" font-size="12" font-weight="700" fill="'+(l[0]==='N'?'#c9a25f':'#efeae0')+'">'+l[0]+'</text>'});
+    rose.innerHTML=s;
+  }
+  drawRose();
+  /* sol */
+  var sunov=document.getElementById('sunov');
+  function edge(az,ins){var d=scr(az),W=1000,H=823,cx=W/2,cy=H/2,tx=(d.x>0?(W-ins-cx):(ins-cx))/(d.x||1e-9),ty=(d.y>0?(H-ins-cy):(ins-cy))/(d.y||1e-9),t=Math.min(Math.abs(tx),Math.abs(ty));return {x:cx+d.x*t,y:cy+d.y*t}}
+  function drawSun(){
+    if(!showSun){sunov.innerHTML='';return}
+    var s='';
+    [[113,247,'dez',.5],[90,270,'mar/set',1],[67,293,'jun',.5]].forEach(function(d){
+      var a=edge(d[0],46),b=edge(d[1],46);
+      s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#f0b45a" stroke-width="'+(d[3]===1?3:2)+'" stroke-dasharray="10 9" opacity="'+(d[3]===1?.95:.55)+'"/>';
+      s+='<text x="'+(a.x+(a.x>900?-60:12))+'" y="'+(a.y+(a.y<80?52:30))+'" font-family="Inter" font-size="17" font-weight="700" fill="#f0b45a" stroke="#0b0d0e" stroke-width="5" paint-order="stroke" opacity="'+(d[3]===1?1:.75)+'">'+d[2]+'</text>';
+    });
+    var a=edge(90,46),b=edge(270,46);
+    s+='<circle cx="'+a.x+'" cy="'+a.y+'" r="14" fill="#f0b45a"/><text x="'+a.x+'" y="'+(a.y<80?a.y+44:a.y-24)+'" text-anchor="middle" font-family="Inter" font-size="22" font-weight="700" fill="#f0b45a" stroke="#0b0d0e" stroke-width="6" paint-order="stroke">Nascente</text>';
+    s+='<circle cx="'+b.x+'" cy="'+b.y+'" r="14" fill="none" stroke="#f0b45a" stroke-width="3"/><text x="'+b.x+'" y="'+(b.y-24)+'" text-anchor="middle" font-family="Inter" font-size="22" font-weight="700" fill="#f0b45a" stroke="#0b0d0e" stroke-width="6" paint-order="stroke">Poente</text>';
+    sunov.innerHTML=s;
+  }
+  var windov=document.getElementById('windov');
+  function drawArrows(){var d=scr(wind+180),px=-d.y,py=d.x,cx=500,cy=411,ang=Math.atan2(d.y,d.x)*180/Math.PI,s='';
+    [-300,0,300].forEach(function(k,i){var x=cx-d.x*290+px*k,y=cy-d.y*290+py*k;
+      s+='<g transform="translate('+x+' '+y+') rotate('+ang+')" opacity=".9"><path d="M-46 -9 L18 -9 L18 -24 L50 0 L18 24 L18 9 L-46 9 Z" fill="rgba(20,60,72,.55)" stroke="#9be3f2" stroke-width="3"><animate attributeName="opacity" values=".35;1;.35" dur="2.4s" begin="'+(i*.4)+'s" repeatCount="indefinite"/></path></g>'});
+    windov.innerHTML=s}
+  /* vento: partículas */
+  var P=[],N=120,dpr=Math.min(2,window.devicePixelRatio||1);
+  function size(){cv.width=stage.clientWidth*dpr;cv.height=stage.clientHeight*dpr}
+  function seed(p,anywhere){var w=cv.width,h=cv.height,d=scr(wind+180);
+    if(anywhere){p.x=Math.random()*w;p.y=Math.random()*h}
+    else{ /* nasce na borda de onde vem o vento */
+      if(Math.abs(d.y)>Math.abs(d.x)){p.y=d.y>0?-10:h+10;p.x=Math.random()*w*1.4-w*.2}else{p.x=d.x>0?-10:w+10;p.y=Math.random()*h*1.4-h*.2}}
+    p.v=(.6+Math.random()*.6)*dpr*1.2;p.l=0;p.L=140+Math.random()*160}
+  for(var i=0;i<N;i++){var p={};seed(p,true);P.push(p)}
+  function step(){
+    var w=cv.width,h=cv.height,d=scr(wind+180);
+    ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.07)';ctx.fillRect(0,0,w,h);
+    ctx.globalCompositeOperation='source-over';ctx.strokeStyle='rgba(160,225,240,.7)';ctx.lineWidth=1.8*dpr;ctx.lineCap='round';
+    ctx.beginPath();
+    P.forEach(function(p){var wob=Math.sin((p.l+p.x)*.02)*.25;var nx=p.x+(d.x+wob*d.y)*p.v*2.2,ny=p.y+(d.y-wob*d.x)*p.v*2.2;
+      ctx.moveTo(p.x,p.y);ctx.lineTo(nx,ny);p.x=nx;p.y=ny;p.l++;
+      if(p.l>p.L||p.x<-30||p.y<-30||p.x>w+30||p.y>h+30)seed(p,false)});
+    ctx.stroke();requestAnimationFrame(step)}
+  function start(){size();drawSun();drawArrows();step()}
+  if(img.complete)start();else img.onload=start;
+  window.addEventListener('resize',function(){size();drawSun()});
+  /* abas */
+  document.querySelectorAll('#tabs button[data-w]').forEach(function(b){b.onclick=function(){
+    document.querySelectorAll('#tabs button[data-w]').forEach(function(x){x.classList.toggle('on',x===b)});wind=+b.dataset.w;ctx.clearRect(0,0,cv.width,cv.height);P.forEach(function(p){seed(p,true)});drawArrows();if(sel)show(sel)}});
+  document.getElementById('bsun').onclick=function(){showSun=!showSun;this.classList.toggle('on',showSun);drawSun()};
+  /* unidades */
+  var CASAS={"01":[60.0,540.0,123.3,624.7],"02":[143.3,543.3,203.3,626.7],"03":[220.0,551.3,283.3,636.7],"04":[293.3,551.3,353.3,636.7],"05":[386.7,556.7,450.0,640.7],"06":[463.3,555.3,526.7,640.0],"07":[533.3,564.7,596.7,648.7],"08":[630.0,566.7,693.3,650.0],"09":[706.7,563.3,766.7,646.7],"10":[776.7,556.7,840.0,642.0],"11":[850.0,553.3,910.0,636.7],"12":[86.7,664.7,150.0,748.7],"13":[158.7,663.3,223.3,750.0],"14":[233.3,666.7,298.7,753.3],"15":[310.0,671.3,374.7,758.0],"16":[413.3,671.3,474.7,755.3],"17":[485.3,673.3,546.7,758.0],"18":[558.7,680.0,620.0,763.3],"19":[653.3,684.7,713.3,766.7],"20":[730.0,675.3,794.7,758.0],"21":[800.0,673.3,863.3,756.7],"22":[93.3,776.7,150.0,853.3],"23":[156.7,780.0,206.7,856.7],"24":[220.0,778.0,266.7,856.7],"25":[283.3,783.3,330.0,860.0],"26":[356.7,784.7,403.3,860.0],"27":[416.7,783.3,463.3,860.0],"28":[474.7,784.7,520.0,860.0],"29":[536.7,786.7,586.7,863.3],"30":[613.3,786.7,663.3,863.3],"31":[673.3,786.7,720.0,863.3],"32":[735.3,784.7,783.3,860.0],"33":[798.7,784.7,843.3,856.7]};
+  var BLOCOS={A:[73.9,45.9,81.1,67.5],B:[55.3,74.6,72.8,86.1],C:[35.6,79.7,51.7,87.8],D:[14.7,79.7,35.6,87.8]};
+  var VT={135:'sudeste',90:'leste',180:'sul'};
+  function info(id){var vn=VT[wind];
+    if(id[0]==='C'){var n=+id.slice(1);
+      if(n<=11)return['Casa '+id.slice(1)+' · primeira fileira','De frente para o mar. A brisa de '+vn+' chega direto da praia, sem nada na frente. A fachada voltada para o mar recebe o vento de frente e o sol da manhã.','Brisa direta do mar'];
+      if(n<=21)return['Casa '+id.slice(1)+' · segunda fileira','A brisa do mar chega pelos corredores entre as casas da primeira fileira e pelos jardins.','Brisa entre as casas da frente'];
+      return['Casa '+id.slice(1)+' · terceira fileira','Junto às piscinas. A brisa chega depois de passar pelas casas e pelos coqueiros, e circula pelas áreas abertas da piscina.','Brisa pelas áreas abertas'];}
+    if(id==='BA')return['Bloco A','O bloco fica perpendicular à praia, com a ponta voltada para o mar: os apartamentos da ponta, como o 101 e o 102, ficam de frente para o mar e para a brisa. A fachada voltada para o sul recebe o vento de sudeste de lado; a fachada voltada para o norte fica mais protegida do vento.','Ponta de frente para o vento'];
+    if(id==='BB')return['Bloco B','Fica em diagonal, com a fachada principal voltada para o mar e para as piscinas. A brisa de '+vn+' chega pela piscina e encontra a fachada levemente na diagonal.','Brisa pela piscina'];
+    if(id==='BC')return['Bloco C','Paralelo à praia, com a fachada principal voltada para o mar e para a piscina. A brisa de '+vn+' chega de frente, depois de passar pelas casas e pela piscina.','Fachada de frente para o vento'];
+    return['Bloco D','Paralelo à praia, com a fachada principal voltada para o mar e para a piscina. A brisa de '+vn+' chega de frente, depois de passar pelas casas e pela piscina.','Fachada de frente para o vento'];}
+  var card=document.getElementById('card'),sel=null;
+  function show(id){sel=id;var t=info(id);card.innerHTML='';var h=document.createElement('h2');h.textContent=t[0];var p=document.createElement('p');p.textContent=t[1];var c=document.createElement('div');c.className='chips';
+    [['Vento',VT[wind]],['Exposição',t[2]]].forEach(function(x){var s=document.createElement('span');s.className='chip';s.textContent=x[0]+': ';var b=document.createElement('b');b.textContent=x[1];s.appendChild(b);c.appendChild(s)});
+    card.appendChild(h);card.appendChild(p);card.appendChild(c);
+    document.querySelectorAll('.hs').forEach(function(e){e.classList.toggle('on',e.dataset.id===id)})}
+  function hs(id,l,t,r,b){var e=document.createElement('div');e.className='hs';e.dataset.id=id;e.style.left=l+'%';e.style.top=t+'%';e.style.width=(r-l)+'%';e.style.height=(b-t)+'%';e.onclick=function(){show(id)};stage.appendChild(e)}
+  Object.keys(CASAS).forEach(function(k){var r=CASAS[k];hs('C'+k,r[0]/14.46,r[1]/11.90,r[2]/14.46,r[3]/11.90)});
+  Object.keys(BLOCOS).forEach(function(k){var r=BLOCOS[k];hs('B'+k,r[0],r[1],r[2],r[3])});
+})();
+</script>
+</body>
+</html>
