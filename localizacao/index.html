@@ -46,6 +46,7 @@ html,body{margin:0;height:100%;background:#03070c;color:var(--branco);font-famil
 .placa{position:fixed;top:50%;transform:translateY(-50%);font:600 clamp(12px,1.1vw,17px) var(--f);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#1f6b3a;border:2px solid #fff;border-radius:10px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;transition:opacity .8s;pointer-events:none;display:flex;align-items:center;gap:8px}
 .placa.on{opacity:1}.placa small{display:block;font-size:.72em;letter-spacing:.1em;font-weight:500;opacity:.85}
 #pMac{left:3vw}#pRec{right:3vw}
+.gplaca{font:600 clamp(11px,.9vw,14px) var(--f);letter-spacing:.12em;text-transform:uppercase;color:#fff;background:#1f6b3a;border:2px solid #fff;border-radius:8px;padding:6px 10px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45);opacity:0;transition:opacity .8s;pointer-events:none}.gplaca.on{opacity:1}.gplaca small{display:block;font-size:.75em;font-weight:500;letter-spacing:.08em;opacity:.85}
 .viz{display:flex;align-items:center;gap:8px;pointer-events:none}.viz.vcima,.viz.vbaixo{flex-direction:column;gap:6px}.viz.vbe{flex-direction:column;align-items:flex-end;gap:6px}.viz.vbd{flex-direction:column;align-items:flex-start;gap:6px}
 .viz i{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--navy);flex:none}
 .viz div{background:var(--vidro);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 10px;white-space:nowrap}
@@ -169,9 +170,10 @@ return maplibregl$1;
 
   function el(cls, html){ var d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; }
   function marca(lnglat, nome, esq){ var e = el('mk' + (esq ? ' esq' : ''), '<i></i><span>' + nome + '</span>'); new maplibregl.Marker({ element: e, anchor: esq ? 'right' : 'left', offset: [esq ? 7 : -7, 0] }).setLngLat(lnglat).addTo(map); return e; }
-  var mRec, mMac, mAer, mRes, carro, aviao, carroM, aviaoM, vBri, vAnt, vCen, vAer;
+  var mRec, mMac, mAer, mRes, carro, aviao, carroM, aviaoM, vBri, vAnt, vCen, vAer, gRec, gMac;
   function viz(lnglat, nome, dist, pos){ var c = '<div><b>' + nome + '</b><span>' + dist + '</span></div>'; var e = el('viz v' + pos, (pos === 'esq' || pos === 'cima') ? c + '<i></i>' : '<i></i>' + c); var A = { esq: ['right', [8, 0]], dir: ['left', [-8, 0]], cima: ['bottom', [0, 8]], baixo: ['top', [0, -8]], be: ['top-right', [6, -2]], bd: ['top-left', [-6, -2]] }[pos]; new maplibregl.Marker({ element: e, anchor: A[0], offset: A[1] }).setLngLat(lnglat).addTo(map); return e; }
   function Z(){ return window.innerWidth < 640 ? -1.5 : 0; }
+  function noFim(rota, km){ var pts = suaviza(rota).slice().reverse(), cum = [0]; for (var i = 1; i < pts.length; i++) cum.push(cum[i-1] + hav(pts[i-1], pts[i])); return ponto(pts, cum, km).p; }
   function placas(on){ ['pMac','pRec'].forEach(function(i){ document.getElementById(i).classList.toggle('on', on); }); }
 
   var LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"268.3 69.6 195.5 119.3\"><path fill-rule=\"nonzero\" fill=\"rgb(73.207092%, 52.906799%, 10.55603%)\" fill-opacity=\"1\" d=\"M 269.304688 120.09375 L 269.304688 151.757812 C 350.109375 103.667969 400.433594 169.367188 462.246094 153.351562 C 403.914062 199.816406 329.355469 132.078125 269.304688 152.03125 L 269.304688 183.699219 C 350.351562 135.464844 400.730469 201.707031 462.792969 185.15625 L 462.792969 118.75 C 404.382812 166.078125 329.542969 100.078125 269.304688 120.09375 \"/><path fill-rule=\"nonzero\" fill=\"rgb(73.207092%, 52.906799%, 10.55603%)\" fill-opacity=\"1\" d=\"M 269.304688 74.738281 L 269.304688 106.40625 C 329.542969 126.421875 404.382812 60.421875 462.792969 107.75 L 462.792969 73.28125 C 400.730469 56.730469 350.351562 122.972656 269.304688 74.738281 \"/></svg>";
@@ -236,7 +238,7 @@ return maplibregl$1;
     token++;
     linhas = [];
     if (map.getSource('rotas')) map.getSource('rotas').setData({ type: 'FeatureCollection', features: [] });
-    [mRec, mMac, mAer, mRes, carro, aviao, vBri, vAnt, vCen, vAer].forEach(function(e){ e && e.classList.remove('on'); }); placas(false);
+    [mRec, mMac, mAer, mRes, carro, aviao, vBri, vAnt, vCen, vAer, gRec, gMac].forEach(function(e){ e && e.classList.remove('on'); }); placas(false);
     if (mRes) mRes.classList.remove('final');
     document.getElementById('dist').classList.remove('on'); destaca(-1); legenda('', '', false);
     map.stop(); map.jumpTo({ center: [-35.25, -8.85], zoom: 7.1, pitch: 0, bearing: 0 });
@@ -270,11 +272,16 @@ return maplibregl$1;
       .then(function(){
         legenda('Praia de Antunes · Maragogi', 'Vizinhos do Mar de Antunes', true);
         mRes.classList.add('final');
-        return voa({ center: window.innerWidth < 640 ? [-35.1845, -8.9791] : [-35.1840, -8.9790], zoom: 15.9 + Z(), pitch: 50, bearing: COSTA, duration: 5000, curve: 1.2, essential: true }, tk);
+        return voa({ center: RESORT, zoom: 15.3 + (Z() ? -1.3 : 0), pitch: 50, bearing: COSTA, duration: 5000, curve: 1.2, essential: true }, tk);
       })
       .then(function(){ vBri.classList.add('on'); return espera(900, tk); })
       .then(function(){ vAnt.classList.add('on'); return espera(4500, tk); })
-      .then(function(){ legenda('Praia de Antunes · Maragogi', 'Aqui nasce o Mar de Antunes', true); })
+      .then(function(){
+        legenda('Praia de Antunes · Maragogi', 'Aqui nasce o Mar de Antunes', true);
+        placas(false); gRec.classList.add('on'); gMac.classList.add('on');
+        var t0 = performance.now();
+        (function gira(now){ if (tk !== token) return; map.setBearing(COSTA + (now - t0) / 1000 * 2.2); requestAnimationFrame(gira); })(t0);
+      })
       .catch(function(){});
   }
 
@@ -289,6 +296,8 @@ return maplibregl$1;
     vAnt = viz(ANTTUNINA, 'Pousada Anttunina', '500 m', 'bd');
     vCen = viz(CENTRO, 'Centro de Maragogi', 'cerca de 6 km', 'esq');
     vAer = viz(AEROPORTO, 'Aeroporto Costa dos Corais', '8 km', 'esq');
+    gRec = el('gplaca', 'Sentido Recife<small>pela AL-101</small>'); new maplibregl.Marker({ element: gRec, anchor: 'center' }).setLngLat(noFim(ROTA_RECIFE, window.innerWidth < 640 ? 1.6 : 0.9)).addTo(map);
+    gMac = el('gplaca', 'Sentido Maceió<small>Centro a 6 km</small>'); new maplibregl.Marker({ element: gMac, anchor: 'center' }).setLngLat(noFim(ROTA_MACEIO, window.innerWidth < 640 ? 1.6 : 0.9)).addTo(map);
     play();
   });
   document.getElementById('rever').onclick = play;
